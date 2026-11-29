@@ -120,7 +120,6 @@ committed seed RAG index (`lookup_standard` now live on fresh clones), CI
 ## Open — S3 (tech debt, deprecations, low-impact polish)
 
 - [ ] **S3 · real-eval-set-grow** [later · you] — `n=7` real-CAD parts is too small for a defensible held-out metric; add 20–30 more real STEPs and report defect-head FP-rate (`docs/validation/real_eval.md` §4). *(found 2026-05-28)* *(absorbs `defect-head-real-cad-augmentation`, `grabcad-scrape-blocked` — triage 2026-11-19)*
-- [ ] **S3 · ua-map-refresh-sp1** [later · model] — Local `.ua/knowledge-graph.json` was built at `aaecf6d`, before the SP1 merge (`1e70789`). Rerun `.ua/build-onboarding-map.py`, update the final tour stop for merged SP1, then rerun `node .ua/verify-onboarding.mjs`. *(found 2026-11-18, SimReady session)*
 - [ ] **S3 · ua-dashboard-visual-check** [later · you] — Open the laptop tunnel with `id_ed25519_vps`, load the tokenized Understand-Anything dashboard URL and visually confirm the graph and tour render. Corrected-key login and visual sign-off are both unverified. *(found 2026-11-18, SimReady session)*
 - [ ] **S3 · cv-generic-simready-entry** [later · claude] — Fix `Myself/CV/EN/content/resume.json` before the next generic English application so SimReady's GNN bullet does not oversell real-CAD recall; note that the `[SP1]` benchmark pitch-bank sentence is now backed by `docs/validation/bench_v1.md` (GPT-6.1 Sol 96.2% pass@1, Gemini-4-Argon 95.5% pass@1). *(found 2026-10-05; updated 2026-11-18)*
 
@@ -157,6 +156,8 @@ _(items currently being worked — move from Open when started, back to Open if 
 - [x] *dropped, triage 2026-11-19* — **S3 · laptop-wheel-build-unconfirmed** [later · you] — Re-run `pip wheel --no-deps . -w C:\mm\whl` in the laptop `sr` env (Python 3.10, pythonocc) and record `Successfully built simready` (or the error). *(found 2026-11-16, SimReady session)*
 
 ## Done this session
+
+- [x] **S3 · ua-map-refresh-sp1** — Closed 2026-11-29 (night run; this commit holds only the BACKLOG move, `.ua/` is git-excluded). Updated the final tour stop and project description in local `.ua/build-onboarding-map.py` (SP1 merged into `main` at `1e70789`, tags `v0.5.1` / `bench-checker-1.0.0`; `simready/bench/` is not in the scoped graph, pointer to walkthrough section 8). Reran the script (73 files, 280 nodes, 289 edges, 8 tour stops) and `node .ua/verify-onboarding.mjs`: PASS. Caveat: run on branch `sp2-vocab-v2`, so `.ua/meta.json` records `ff1bc5d`, not a `main` commit; scanned files are identical to `main` (branch only adds SP2 files outside the 73-file scan). Visual check of the dashboard stays in `ua-dashboard-visual-check`.
 
 - [x] **S1 · bench-checker-tag-moved** — Closed 2026-11-20. Regraded both official logs (`cd5d693`) under checker `1e70789` (= `bench-checker-1.0.0` and `v0.5.1`, local and origin; `simready/` unchanged from `1e70789` to `df5e352`) with the OCP backend: 571 + 564 attempts re-checked, 0 differ in `passed`, `partial`, `failure_class`, fingerprint or per-check status; in-vocab passes 534/555 and 530/555 unchanged. Comparison script checked with a negative control (log vs itself: 0 diffs) and a positive control (one flipped check: 1 diff). `CHECKER_VERSION` stays `1.0.0`; note added to `docs/validation/bench_v1.md` § 8.
 
