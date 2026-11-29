@@ -174,6 +174,22 @@ def _tool_argument_failure(arguments: dict) -> tuple[str | None, list[str]]:
     return INFRA, ["Known provider reason key in build_part arguments or PartSpec root"]
 
 
+_NATIVE_MODULES = ("OCP.OCP.Standard", "OCP.Standard", "OCC.Core.Standard")
+
+
+def is_native_kernel_error(exc: BaseException) -> bool:
+    """True for an OCCT kernel exception, on either backend.
+
+    OCP raises ``Standard_*`` classes from its own modules. pythonocc raises
+    plain ``ValueError``/``RuntimeError`` whose message starts with
+    ``OpenCASCADE Error [Standard_``; only that exact prefix counts, so Python
+    executor bugs are never mistaken for model failures.
+    """
+    if type(exc).__module__ in _NATIVE_MODULES:
+        return True
+    return isinstance(exc, (ValueError, RuntimeError)) and "OpenCASCADE Error [Standard_" in str(exc)
+
+
 def _grade_worker(spec_dict: dict, checks_json: list, expected_solids: int, out_queue) -> None:
     """Spawn-child entry point. Build errors and checker errors are kept apart:
     the first is the model's failure, the second is ours."""
@@ -207,7 +223,7 @@ def _grade_worker(spec_dict: dict, checks_json: list, expected_solids: int, out_
     except Exception as exc:
         # Native geometry exceptions are model failures; Python executor bugs
         # must never be turned into zero rewards.
-        native = type(exc).__module__ in ("OCP.OCP.Standard", "OCP.Standard", "OCC.Core.Standard")
+        native = is_native_kernel_error(exc)
         out_queue.put({"stage": "build_error" if native else CHECKER_ERROR,
                        "error_type": "kernel_build" if native else "builder_exception",
                        "error": f"{type(exc).__name__}: {exc}"})

@@ -22,6 +22,7 @@ from simready.bench.attempt import (
     classify_spec,
     evaluate_reply,
     grade_spec,
+    is_native_kernel_error,
     parse_reply,
 )
 from simready.bench.checker import F5
@@ -309,6 +310,18 @@ def test_running_timeout_is_model_failure_and_reaped(monkeypatch):
     outcome = evaluate_reply(ParsedReply(SPEC, "tool", 1), [], 1, grade=lambda *a: result)
     assert outcome["failure_class"] == F8 and outcome["partial"] == 0.0
     assert {p.pid for p in mp.active_children()} == before
+
+
+def test_is_native_kernel_error_matches_both_backends():
+    # OCP raises OCP.Standard classes; pythonocc raises builtins with an OCCT message.
+    ocp_like = type("Standard_DomainError", (Exception,), {"__module__": "OCP.Standard"})
+    assert is_native_kernel_error(ocp_like("x"))
+    assert is_native_kernel_error(ValueError("OpenCASCADE Error [Standard_DomainError] (in X::Shape)"))
+    assert is_native_kernel_error(RuntimeError("OpenCASCADE Error [Standard_ConstructionError] void"))
+    # Python executor bugs stay our fault.
+    assert not is_native_kernel_error(ValueError("could not convert string to float"))
+    assert not is_native_kernel_error(KeyError("OpenCASCADE Error"))
+    assert not is_native_kernel_error(RuntimeError("OpenCASCADE bindings missing"))
 
 
 @needs_occ
