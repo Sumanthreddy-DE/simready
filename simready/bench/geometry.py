@@ -82,6 +82,8 @@ def sorted_extents(shape: Any) -> list[float]:
     """
     box = Bnd_Box()
     brepbndlib.AddOptimal(shape, box, False, False)
+    if box.IsVoid():  # empty shape (e.g. cuts that remove everything): no extent
+        return [0.0, 0.0, 0.0]
     lo, hi = box.CornerMin(), box.CornerMax()
     return sorted([hi.X() - lo.X(), hi.Y() - lo.Y(), hi.Z() - lo.Z()])
 

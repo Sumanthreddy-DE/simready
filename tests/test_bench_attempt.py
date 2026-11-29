@@ -24,6 +24,7 @@ from simready.bench.attempt import (
     grade_spec,
     parse_reply,
 )
+from simready.bench.checker import F5
 from simready.occ_compat import OCC_AVAILABLE
 from simready.bench import attempt
 
@@ -316,6 +317,26 @@ def test_model_kernel_build_failure_remains_f4():
     spec = {"steps": [{"op": "box", "dx": 1e-12, "dy": 30, "dz": 5}]}
     result = evaluate_reply(ParsedReply(spec, "tool", 1), [], 1)
     assert result["failure_class"] == F4, result
+    assert result["partial"] == 0.0 and result["passed"] is False
+
+
+@needs_occ
+def test_empty_solid_is_f5_not_checker_error():
+    # Cuts subtract a shape from itself: the build is an empty compound, and
+    # fingerprint() used to raise "Bnd_Box is void" -> checker_error.
+    spec = {"steps": [
+        {"op": "box", "dx": 45, "dy": 45, "dz": 5, "at": [0, 0, 0]},
+        {"op": "cyl", "r": 1.7, "h": 5, "at": [12.5, 12.5, 0]},
+        {"op": "cyl", "r": 1.7, "h": 5, "at": [12.5, 32.5, 0]},
+        {"op": "cut", "a": 0, "b": 1},
+        {"op": "cut", "a": 3, "b": 2},
+        {"op": "cut", "a": 4, "b": 3},
+        {"op": "cut", "a": 5, "b": 4},
+        {"op": "cut", "a": 6, "b": 5},
+        {"op": "cut", "a": 7, "b": 6},
+    ]}
+    result = evaluate_reply(ParsedReply(spec, "tool", 1), [], 1)
+    assert result["failure_class"] == F5, result
     assert result["partial"] == 0.0 and result["passed"] is False
 
 
