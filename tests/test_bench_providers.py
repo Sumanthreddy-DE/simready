@@ -151,11 +151,15 @@ def test_bench_tool_drops_agent_only_instructions():
 def test_wheel_includes_providers_json_and_prompting_skips_copilot_stack(tmp_path):
     import subprocess
     import sys
-    import tomllib
     import zipfile
     from pathlib import Path
 
     repo = Path(__file__).resolve().parents[1]
+    try:
+        import tomllib  # Python 3.11+
+    except ModuleNotFoundError:  # Python 3.10 (supported: requires-python >= 3.10)
+        import tomli as tomllib
+
     pyproject = tomllib.loads((repo / "pyproject.toml").read_text(encoding="utf-8"))
     extras = pyproject["project"]["optional-dependencies"]
     assert "api" in extras and any("openai" in d for d in extras["api"])
