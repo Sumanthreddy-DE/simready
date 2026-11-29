@@ -18,3 +18,4 @@ requests>=2.31
 sentence-transformers>=3.0
 # Testing
 pytest>=8.0
+tomli>=2.0; python_version < "3.11"  # tests/test_bench_providers.py reads pyproject.toml
