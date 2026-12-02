@@ -3,7 +3,7 @@
 **Status:** done
 **Last verified:** 2026-11-03
 
-BACKLOG S1 `apply-call-walkthrough` (remaining part: "3-4 generated examples"). Written for
+BACKLOG S1 `gencad-walkthrough` (remaining part: "3-4 generated examples"). Written for
 an agent on the VPS in opencode; reviewed on the laptop, where Claude checks every image
 (you cannot view images — say so wherever it matters, never describe a picture you did not
 measure). Worktree `~/projects/Mech/SimReady-walkthrough`, branch `docs/gencad-examples`,

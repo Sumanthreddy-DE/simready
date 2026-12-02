@@ -4,11 +4,11 @@
 
 **Status:** paused
 **Last verified:** 2026-11-18
-**Stage:** planned and self-reviewed; user deferred execution on 2026-11-18. Implementation and GPU runs have not started. Resume through `BACKLOG.md` `apply-gencad-vlm-track` when the user requests execution; review this plan before implementing.
+**Stage:** planned and self-reviewed; user deferred execution on 2026-11-18. Implementation and GPU runs have not started. Resume through `BACKLOG.md` `gencad-vlm-track` when the user requests execution; review this plan before implementing.
 **Goal:** Evaluate untuned and QLoRA-tuned Gemma-3-4B on the same GenCAD-Code task used for Qwen, using the existing two notebooks on Kaggle or Colab, and publish the measured result regardless of outcome.
 **Architecture:** Retain `gencad_baseline.ipynb` and `gencad_train_qwen.ipynb` as the evaluation and training entry points for both model families. Extract only GPU-independent configuration, artifact identity, and runtime-path logic into one small shared helper; bundle that helper into generated Kaggle submissions. Keep MecAgent scoring and existing Qwen artifacts intact.
 **Tech stack:** Python, Unsloth `FastVisionModel`, Transformers, PEFT/TRL, CadQuery, MecAgent metric code, Kaggle CLI 2.2.5; existing Colab support retained.
-**Spec:** This document's Experiment Contract, implementing `BACKLOG.md` `apply-gencad-vlm-track` and `docs/validation/gencad_eval.md` § Next steps.
+**Spec:** This document's Experiment Contract, implementing `BACKLOG.md` `gencad-vlm-track` and `docs/validation/gencad_eval.md` § Next steps.
 
 ## Verified starting point
 
