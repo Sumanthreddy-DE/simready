@@ -87,3 +87,8 @@ data/gencad/
 
 # Claude Code session dumps: local only (public repo)
 Archive/sessions/*.tmp
+
+# Session handoff files: kept on disk, not published
+/STATE.md
+/SESSION-END.md
+/BACKLOG.md
