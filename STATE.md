@@ -3,7 +3,7 @@
 <!-- Machine-maintained by save-session Step 6b. Hand-edit 2026-07-19 authorized by user (triage session). -->
 
 Status: active
-Last touched: 2026-11-18
+Last touched: 2026-12-02
 
 ## What
 MecAgent ML/AI Founding Engineer portfolio project: AI-assisted FEA pre-processing. LLM copilot over B-rep analysis pipeline + BRepSAGE (3-head GraphSAGE) defect classifier + geometry-generation DSL (`build_part` tool). **APPLICATION SENT 2026-10-05 (user confirmed).** Open follow-up work = the `apply-*` items in BACKLOG S1/S2, GenCAD VLM track first. History: `v0.4.0-apply` (2026-05) was prep only, not a send. Strategy doc: docs/strategy/mecagent-gap-and-drift-2026-05-26.md; wave plan: BACKLOG.md "Triage 2026-07-19".
@@ -42,6 +42,7 @@ MecAgent ML/AI Founding Engineer portfolio project: AI-assisted FEA pre-processi
 - 2026-11-17: `sp1-typed-tool-schema` decided — no typed schema (0 `F2_schema` in ~300 headroom attempts); `build_part` description now states every `PartSpec` bound (`6d5fb47` on `sp1-bench`, spec D8); new `system_prompt_sha256` `3dd19661...`; D Labs re-smoke passed on both reference models. BACKLOG `12a89b4`.
 - 2026-11-18: SP1 published: `sp1-bench` merged into `main` and pushed (`main` `30caa19`, `sp1-bench` `1e70789`); review fixes `1e70789` (thin-floor probe, regrade envelope, completeness, resume pins, wheel packaging); tags `v0.5.1` (annotated) and `bench-checker-1.0.0` re-cut on `1e70789` and pushed. README at-a-glance + parked FE-model checker + industrial scope + CAE interview script (`c8a4d10`); pre-processing demand evidence brief (`30caa19`).
 - 2026-11-18: Retired Resume-here entries (2026-11-12 .. 2026-11-18, all SP1 path steps: Task 2 review, MecAgent test submit, Tasks 3-10, D Labs pair, typed schema, infra repair, release/push) — finished by `1e70789` merged into `main` `30caa19` and tags on origin.
+- 2026-12-02 (branch `night/eval-integrity-trial`, `582f01e`..`754be32`, unmerged): `eval-integrity` skill trialled on the GenCAD eval, keep decided; 4–8 sketch row corrected (VSR 0.77, IoU 0.09); Limits + CIs added; overlap check `scripts/gencad_overlap_check.py`: 37/100 eval programs also in `train`, scores not inflated, headline on the 63 unmatched rows VSR 0.90 / IoU 0.229. Report `docs/validation/eval-integrity-trial-2026-12-02.md`.
 
 ## Doing
 - **SP1 checker version check (S1 `bench-checker-tag-moved`):** regrade official logs under `1e70789`; keep `cad-rl-env-ownership` open until cad-rl-env Phase B/C delivery finishes.
@@ -60,6 +61,8 @@ MecAgent ML/AI Founding Engineer portfolio project: AI-assisted FEA pre-processi
 - Weekly mini-build loop (2026-11-02): take the week's most testable AI-CAD item from the Muse digest, test it in ~2 h on 5 GenCAD rows or score its output with `analyze_file_safe`, write a short result note, then a LinkedIn post. Skip weeks with nothing testable. Pipeline: `Projects/_ideas/muse-pipeline.md`.
 
 ## Resume here
+2026-12-02 `eval-integrity-trial` BACKLOG item open: write the claude-lab `LOG.md` entry (keep verdict; claude-lab session only) and optionally check the exact 6k training subset (needs `train_subset_ids.json` from Drive `MyDrive/gencad/`). Branch `night/eval-integrity-trial` needs merging into `main` (user). Handoff: harness/sessions/SimReady/2026-12-02-eval-integrity-trial-session.tmp
+
 2026-11-18 Understand-Anything 2.9.8 installed project-only under `.opencode/`; curated 73-file map and eight-stop tour under `.ua/`, guide at `docs/impl/project-walkthrough.md`. Graph was built at `aaecf6d` before the concurrent SP1 publication and must be refreshed before treating it as current; the guide's save-time status correction preserves SP1 checker-tag regrade → SP2 priorities. Next: confirm laptop access with `ssh -i "$HOME/.ssh/id_ed25519_vps" -N -L 5173:127.0.0.1:5173 sumanth@100.67.189.26`, then refresh the graph for merged SP1. Corrected-key login remains unverified by the user. Handoff: harness/sessions/SimReady/2026-11-18-project-understanding-session.tmp
 
 2026-11-18 Gemma-3-4B GenCAD plan written, self-reviewed and paused at the user's request; `BACKLOG.md` `apply-gencad-vlm-track` now points to `docs/exec-plans/active/2026-11-18-gencad-gemma-3-4b.md` with exact resume instructions. No notebook implementation or GPU runs started. When the user requests Gemma work, review the saved experiment contract, then execute inline; start with portable runtime paths and safe manifests, and obtain approval before remote GPU launches. Existing SP1 checker-tag regrade → SP2 priorities remain recorded below. Handoff: harness/sessions/SimReady/2026-11-18-gencad-gemma-plan-paused-session.tmp
