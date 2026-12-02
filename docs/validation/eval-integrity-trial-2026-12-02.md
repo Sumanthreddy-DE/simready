@@ -29,6 +29,10 @@ the eval rows.
   voxel-overlap uses.
 - My check: confirmed absence by grep and notebook read. I could not test for overlap itself
   (dataset not available offline). So this is a missing check, not a found leak.
+- **Result 2026-12-02 (overlap check run):** 37 of 100 eval programs occur verbatim in `train`
+  (`scripts/gencad_overlap_check.py`; train itself repeats programs 38,791 times). Matched vs
+  unmatched scores are close (VSR 0.84 vs 0.90; IoU 0.260 vs 0.253), so no sign of inflation.
+  Exact 6k subset still unknown. Details in `gencad_eval.md` Limits.
 - Impact: IoU 1.0 on idx 400 (plate) and idx 2440 (disc) are simple parts that a model could have
   memorised from a duplicate. The headline gain over baselines is the claim most exposed.
 - Minimal fix: hash the reference programs (normalised) of the 6,000 training rows and the 100

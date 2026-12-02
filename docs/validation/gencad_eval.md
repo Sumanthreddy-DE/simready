@@ -17,8 +17,8 @@ it, and score both with the test's own metrics. I call MecAgent's metric code un
 Rule R1 was designed after I saw the 12 failures on these same 100 rows, so its 1.00 is a
 ceiling on known failures, not an out-of-sample rate. Intervals for the QLoRA row (percentile
 bootstrap over the 100 rows, 5,000 resamples, seed 0): VSR 0.81–0.94; IoU_best (invalid = 0)
-0.17–0.29. One greedy run, one training run. Not checked: overlap between the 6,000 training
-rows and the eval rows (see [Limits](#limits-of-this-evaluation)).
+0.17–0.29. One greedy run, one training run. Overlap: 37 of the 100 eval programs also occur
+verbatim in the `train` split (see [Limits](#limits-of-this-evaluation)).
 
 Eval set: the dataset's own `hundred_subset` (100 of 7,355 test rows). VSR = the program runs
 and yields a solid. IoU_best = MecAgent's voxel IoU after alignment, reported over valid
@@ -161,11 +161,18 @@ Four cases with measured geometry and paired renders: [walkthrough examples](gen
 
 Added 2026-12-02 from the [integrity trial](eval-integrity-trial-2026-12-02.md).
 
-- **No train/test overlap check.** The 6,000 training rows are a seeded random draw from
-  `train`. I did not hash reference programs to look for duplicates or near-duplicates of the
-  100 eval rows. Simple parts such as the plate (idx 400) and disc (idx 2440), both IoU 1.0,
-  are the ones a duplicate would inflate. Open: normalise and hash the references of both sets
-  and report the exact-match count.
+- **Train/test overlap: 37 of 100 eval programs have an identical program in `train`.**
+  Checked 2026-12-02 with `scripts/gencad_overlap_check.py` (comments and whitespace removed,
+  SHA-256; positive control 100/100 found). The dataset is heavily duplicated: 38,791 of 147,289
+  `train` programs repeat an earlier one, and the test split shares no `deepcad_id` with `train`,
+  so the same program comes from different source models. The 6,000-row training subset is not
+  in the repo, so this is against all of `train`. A rough re-draw of the subset (seed 0, the
+  dataset's `token_count` in place of the Qwen tokenizer) puts 18 matched rows in it, about the
+  19.5 expected by chance; treat that as a rough estimate only. Scores do not differ much: matched rows VSR 0.84, mean
+  IoU 0.260 (0.218 with invalid = 0); unmatched VSR 0.90, 0.253 (0.229). Three of the six rows
+  at IoU ≥ 0.95 are matched (2440, 5855, 6193). With n = 37 and 63 this is no sign of inflation
+  and no proof of none. Still open: the exact subset (`train_subset_ids.json` on Drive) and a
+  headline on the 63 unmatched rows.
 - **Eval-row-derived settings.** The generation cap (1825 tokens) and the one-shot example both
   use the eval rows' reference lengths. Lengths only, no content, equal for all arms. All 12
   failures hit that cap, so it sets the 88 %. A cap set from train lengths would be cleaner.
