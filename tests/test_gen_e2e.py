@@ -13,7 +13,7 @@ Marked ``live_llm`` (excluded from CI). Additionally the whole module skips
 unless BOTH ``OPENAI_BASE_URL`` and ``OPENAI_MODEL`` are set in the process
 environment, so a plain local ``pytest`` never hits a network endpoint.
 
-Provider selection is pure env swap (see ``docs/session-prompts.md`` Stream C):
+Provider selection is pure env swap:
 
     $env:OPENAI_BASE_URL = "https://integrate.api.nvidia.com/v1"
     $env:OPENAI_MODEL    = "meta/llama-3.3-70b-instruct"

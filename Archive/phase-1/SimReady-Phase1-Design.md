@@ -34,7 +34,6 @@ Upload a STEP file, get a simulation-readiness report with mesh recommendations 
 - No open-source tool exists that takes a STEP file and outputs simulation-readiness assessment with ML
 - Commercial tools (SimScale, Neural Concept) do parts of this behind paywalls
 - Research repos (BRepNet, UV-Net, FeaGPT) solve individual pieces but nobody assembled them
-- Portfolio project for job search targeting: AI-for-engineering startups/Mittelstand (Neural Concept, Monolith AI, SimScale, CADFEM), digital twin companies (Siemens, PTC, Hexagon), simulation software (Ansys, Altair, Dassault)
 
 ## User Flow
 

@@ -33,11 +33,11 @@ Archive/
 - `memory_phase3_checklist.md` — Phase 3 ship checklist. All Phase 3 items done.
 
 ### `brainstorming/`
-- `Brainstorming-Session-2026-04-15.md` — Early scope brainstorm. Superseded by Path C decisions (`project_path-c-decisions.md`).
+- `Brainstorming-Session-2026-04-15.md` — (local only, not in git) Early scope brainstorm. Superseded by Path C decisions (`project_path-c-decisions.md`).
 - `deep-research-report.md` — Pre-Path-C research dump.
 
 ### `memory/`
-- `project_open-questions-wk2.md` — Wk-1 → wk-2 transition questions. All items migrated to `BACKLOG.md` at repo root on 2026-05-17. Kept for history.
+- `project_open-questions-wk2.md` — (local only, not in git) Wk-1 → wk-2 transition questions. All items migrated to `BACKLOG.md` at repo root on 2026-05-17. Kept for history.
 
 ### `sessions/`
 - `2026-04-21-SimReady-session.tmp` … `2026-04-24-SimReady-session.tmp` — Stale `.tmp` files from old `/save-session` skill version that wrote to `~/.claude/session-data/`. Current skill writes per-project to `~/.claude/projects/<slug>/sessions/` instead. Moved here so the global session-data dir is not cluttered with cross-project files. Untracked from the public repo on 2026-10-10 (`6e0a938`, `Archive/sessions/*.tmp` gitignored); backups in `Projects/_archive/SimReady-sessions-2026-04/`.
@@ -49,7 +49,7 @@ Archive/
 - Raw Colab download of the one-shot prompted baseline: `gen_qwen25vl3b_base_1shot.jsonl`, `scores_qwen25vl3b_base_1shot.json`, `oneshot_example.json` (with the program text). Not committed because 99 of 100 generations and the example file contain GenCAD-Code training program text (no dataset license). The committed scores and a hash-only example file are in `docs/validation/gencad/`. Excluded locally via `.git/info/exclude`.
 
 ### `planning/`
-- `next-iteration-notes.md` — End-of-wk-2 contrarian review (2026-05-18). All action items migrated to `BACKLOG.md` Strategic Context section on 2026-05-19. Kept for full narrative.
+- `next-iteration-notes.md` — (local only, not in git) End-of-wk-2 contrarian review (2026-05-18). All action items migrated to `BACKLOG.md` Strategic Context section on 2026-05-19. Kept for full narrative.
 
 ## Source of truth (live, not here)
 
