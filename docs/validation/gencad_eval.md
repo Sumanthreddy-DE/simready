@@ -171,8 +171,10 @@ Added 2026-12-02 from the [integrity trial](eval-integrity-trial-2026-12-02.md).
   19.5 expected by chance; treat that as a rough estimate only. Scores do not differ much: matched rows VSR 0.84, mean
   IoU 0.260 (0.218 with invalid = 0); unmatched VSR 0.90, 0.253 (0.229). Three of the six rows
   at IoU ≥ 0.95 are matched (2440, 5855, 6193). With n = 37 and 63 this is no sign of inflation
-  and no proof of none. Still open: the exact subset (`train_subset_ids.json` on Drive) and a
-  headline on the 63 unmatched rows.
+  and no proof of none. Headline on the 63 unmatched rows only: QLoRA VSR 57/63 = 0.90 (bootstrap
+  95 % interval 0.83–0.97), IoU_best valid-only 0.253, invalid = 0 0.229 (0.15–0.31); untuned
+  0/63, one-shot 1/63 (IoU 0.0004). The ranking against the baselines holds on rows with no
+  copy in `train`. Still open: the exact subset (`train_subset_ids.json` on Drive).
 - **Eval-row-derived settings.** The generation cap (1825 tokens) and the one-shot example both
   use the eval rows' reference lengths. Lengths only, no content, equal for all arms. All 12
   failures hit that cap, so it sets the 88 %. A cap set from train lengths would be cleaner.
