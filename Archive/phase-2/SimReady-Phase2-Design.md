@@ -301,7 +301,7 @@ Single scrollable page. Sections:
 6. **Geometry summary** — Face/edge/solid counts, bounding box dimensions
 7. **Raw JSON** (collapsed) — Full JSON for copy-paste or programmatic use
 
-**Surface = clean and actionable. Depth = available on demand.** An interviewer sees a polished engineering tool. If they ask "how does the scoring work?" — expand section 5 or explain verbally.
+**Surface = clean and actionable. Depth = available on demand.** A first-time reader sees a polished engineering tool. If they ask "how does the scoring work?" — expand section 5 or explain verbally.
 
 Template: single self-contained HTML file (inline CSS, no external dependencies). Opens in any browser. Shareable.
 
@@ -497,7 +497,7 @@ These came up during review but are out of scope:
 
 | Idea | Why Separate | Notes |
 |------|-------------|-------|
-| **Geometry generation / surrogate prediction** | Different problem domain (prediction vs analysis). MecAgent JD mentions "part generation" but SimReady is analysis-only. | Already noted in Phase 1 design doc as "Project 2" |
+| **Geometry generation / surrogate prediction** | Different problem domain (prediction vs analysis). AI CAD tools increasingly offer part generation, but SimReady is analysis-only. | Already noted in Phase 1 design doc as "Project 2" |
 | **CAD software plugin** | Integrating directly into SolidWorks/Fusion/NX is a different product. SimReady works on exported STEP files. | Could be Phase 4+ or separate project |
 
 ---

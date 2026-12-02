@@ -3460,7 +3460,7 @@ git commit -m "docs(bench): bench_v1 report and README reproduce section, verifi
 - [ ] **Step 2: Update BACKLOG and STATE**
 
 BACKLOG: add `S2 sp3-entry-gate`: run the small-model baseline (first: check newer ~3–4B instruct models with Unsloth GRPO + GGUF support, spec D5 "Open"), then start SP3. Add `S3 bench-v1.1`: 100 concepts + wall-thickness check, before SP3. Move the SP1 item to Done with the closing commit SHAs.
-STATE: one-line update under Done; Resume-here → SP3 entry gate. Update the CV line too: the `[SP1]` sentence in the pitch bank is now true.
+STATE: one-line update under Done; Resume-here → SP3 entry gate.
 
 - [ ] **Step 3: Move both plan files and commit**
 

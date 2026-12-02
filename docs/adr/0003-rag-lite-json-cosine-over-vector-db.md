@@ -23,7 +23,7 @@ doesn't depend on the model choice.
 - Zero services, zero native deps beyond numpy; the seed index is committed, so
   `lookup_standard` works on a fresh clone (this closed a real demo-dead-tool gap).
 - Full-scan cosine is O(corpus) per query — irrelevant at ≤1k chunks (sub-ms), and the
-  honest sizing judgment is itself an interview point: know when you don't need ANN.
+  sizing judgment is part of the decision: know when you don't need ANN.
 - Re-indexing is a full rebuild (`index_fea_docs.py`). Acceptable while corpus changes
   are rare and manual. The switch point to a real vector store is when the corpus
   outgrows memory or needs incremental updates — neither is on the roadmap.

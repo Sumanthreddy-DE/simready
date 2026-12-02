@@ -3,7 +3,7 @@
 **Status:** done
 **Last verified:** 2026-11-12
 
-BACKLOG S2 `gencad-stop-problem`, on the path to S1 `apply-submit-mecagent-test`. Written for
+BACKLOG S2 `gencad-stop-problem`. Written for
 an agent on the VPS in opencode. Claude reviews and merges; you stop after the last commit.
 
 ## Problem
