@@ -10,7 +10,7 @@
 
 **Status:** done  
 **Last verified:** 2026-10-25  
-**Outcome:** negative; one-fit/one-holdout candidate left holdout FP at 1/1 and regressed synthetic defect classes. Production checkpoint unchanged. Implementation and report are on `experiment/defect-real-clean` (`f39fe93`).  
+**Outcome:** negative; one-fit/one-holdout candidate left holdout FP at 1/1 and regressed synthetic defect classes. Production checkpoint unchanged. Report: [`docs/validation/defect_head_real_clean_v1.md`](../../validation/defect_head_real_clean_v1.md) (copied to `main` 2026-12-02). Implementation code (`f39fe93`) is not on `main`; the `experiment/defect-real-clean` branch was removed from origin on 2026-12-02 and the commit survives in the local bundle `~/projects/_archive/handoff-backup-2026-12-02/SimReady-branches/simready-unmerged-branches.bundle` (ref `refs/remotes/origin/experiment/defect-real-clean`).  
 **Design:** `docs/exec-plans/active/2026-10-25-defect-head-real-cad-design.md`
 
 ---

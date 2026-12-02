@@ -44,13 +44,13 @@ Published raw generations, scores, per-row analyses and 88 original-scale STEPs 
 | `data/gen_eval/` | Raw generation evaluation records missing from a fresh clone. Evidence, not disposable cache. |
 | `data/fea_docs/`, `data/fea_docs_index.json` | Full local FEA corpus/index. `data/fea_docs_index_seed.json` is the committed minimal fallback. |
 | `Archive/gencad-colab-download-2026-10-07/` | Original GenCAD result download, already indexed. Do not duplicate or repack it. |
-| `.superpowers/sdd/progress.md` | SP1 local resume ledger: paused at Task 2 review. |
+| `.superpowers/sdd/progress.md` | Former SP1 local resume ledger; no longer present. SP1 finished and `sp1-bench` was merged into `main` on 2026-11-18 (`30caa19`). |
 | `.local/` | Private tooling notes and D Lab probe records; ignored and never published. Copied from the GenCAD worktree on 2026-10-24 with all four source files retained. |
 | `.env`, `.claude/`, `docs/jobs/` | Private configuration/material. Not copied or inspected for this consolidation. |
 
 ## Workspace state and later gates
 
-- `sp1-bench` remains paused and recoverable; do not merge it merely to simplify folders.
+- `sp1-bench` was merged into `main` on 2026-11-18 (`30caa19`, branch tip `1e70789`). The branch was deleted locally and on origin on 2026-12-02; its commits are in `main` and in the local bundle `~/projects/_archive/handoff-backup-2026-12-02/SimReady-branches/simready-unmerged-branches.bundle`.
 - `SimReady-gencad` remains registered. Original source assets were retained after all 14 destination hashes matched (7 adapter + 3 GenCAD cache + 4 private notes).
 - No archive moves, deletions or worktree retirement occurred on 2026-10-24. Each requires separate approval.
 - Fresh-clone README/demo remediation remains open; local caches must not be used to conceal missing public instructions.

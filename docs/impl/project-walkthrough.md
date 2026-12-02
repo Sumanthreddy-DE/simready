@@ -123,7 +123,7 @@ shared boundaries → graph adjacency
 
 The real-CAD probe flagged a synthetic-defect class on all 11 analyzed parts; those were presumed clean, not an independently verified 11-part clean holdout. A later strict inspection admitted only two verified-clean parts. Fitting on one and testing on the other did not fix the false positive and damaged synthetic defect recognition. The candidate was rejected.
 
-Evidence: [real-CAD probe](../validation/real_eval_v2.md), [defect classifier](../validation/defect_classifier.md). The later negative experiment report is on branch `experiment/defect-real-clean` at `docs/validation/defect_head_real_clean_v1.md`, not in this `main` checkout.
+Evidence: [real-CAD probe](../validation/real_eval_v2.md), [defect classifier](../validation/defect_classifier.md). Later negative experiment: [real-clean defect-head report](../validation/defect_head_real_clean_v1.md).
 
 **Assessment:** useful ML experimentation and failure analysis; not a demonstrated reliable real-world defect detector.
 
