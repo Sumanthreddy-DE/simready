@@ -14,6 +14,12 @@ it, and score both with the test's own metrics. I call MecAgent's metric code un
 | QLoRA fine-tune (6k examples, 1 epoch, free T4) | **0.88 (88/100)** | 0.256 | 0.225 |
 | QLoRA + stop rule R1 (no retraining) | **1.00 (100/100)** | 0.230 | 0.230 |
 
+Rule R1 was designed after I saw the 12 failures on these same 100 rows, so its 1.00 is a
+ceiling on known failures, not an out-of-sample rate. Intervals for the QLoRA row (percentile
+bootstrap over the 100 rows, 5,000 resamples, seed 0): VSR 0.81–0.94; IoU_best (invalid = 0)
+0.17–0.29. One greedy run, one training run. Not checked: overlap between the 6,000 training
+rows and the eval rows (see [Limits](#limits-of-this-evaluation)).
+
 Eval set: the dataset's own `hundred_subset` (100 of 7,355 test rows). VSR = the program runs
 and yields a solid. IoU_best = MecAgent's voxel IoU after alignment, reported over valid
 programs only (MecAgent's definition) and with invalid programs counted as 0.
@@ -38,7 +44,7 @@ The test notebook (`good_luck.ipynb`) asks five things. Short answers:
 | Eval set | `hundred_subset` of the test split (100 of 7,355 rows) |
 | Prompt | the dataset's own `prompt` column, the same for all rows: "Generate the CADQuery code needed to create the CAD for the provided image. Just the code, no other words." |
 | Input | 448×448 render, image first, then the prompt |
-| Decoding | greedy, `max_new_tokens` 1825 (1.2 × p95 of reference code length) |
+| Decoding | greedy, `max_new_tokens` 1825 (1.2 × p95 of the **eval rows'** reference code length, so it reads the test answers' lengths; same cap for all arms) |
 | Post-processing | strip one Markdown code fence (any language tag); nothing else |
 | Scoring | each sample in its own process, 120 s timeout |
 | Hardware | Colab free tier, T4 |
@@ -61,7 +67,7 @@ A 0 % baseline makes any working model look like a big gain, so I also ran a pro
 **One-shot (1/100, 2026-11-15).** Same model, rows, prompt, decoding and scoring. Before each
 test image, the chat shows one training example: its image, then its reference program as
 the answer. The example is `train` row 87, picked by a fixed rule (among the first 2,000
-training rows, the one-sketch program closest to the eval set's median length).
+training rows, the one-sketch program closest to the eval set's median length, which reads the eval rows' reference lengths).
 
 - The model copies the example instead of reading the image. There are only 2 distinct
   outputs over 100 rows. 99 are the example program with its first `)))` cut to `))`, so they
@@ -150,6 +156,24 @@ The 88 matching reference parts were scored the same way.
   self-intersects. Two cases in 88: examples, not a rate.
 
 Four cases with measured geometry and paired renders: [walkthrough examples](gencad_examples.md).
+
+## Limits of this evaluation
+
+Added 2026-12-02 from the [integrity trial](eval-integrity-trial-2026-12-02.md).
+
+- **No train/test overlap check.** The 6,000 training rows are a seeded random draw from
+  `train`. I did not hash reference programs to look for duplicates or near-duplicates of the
+  100 eval rows. Simple parts such as the plate (idx 400) and disc (idx 2440), both IoU 1.0,
+  are the ones a duplicate would inflate. Open: normalise and hash the references of both sets
+  and report the exact-match count.
+- **Eval-row-derived settings.** The generation cap (1825 tokens) and the one-shot example both
+  use the eval rows' reference lengths. Lengths only, no content, equal for all arms. All 12
+  failures hit that cap, so it sets the 88 %. A cap set from train lengths would be cleaner.
+- **Post-hoc stop rule.** R1 and the stop-rule variants were fitted on the same 100 rows.
+  Fresh rows outside `hundred_subset` would test them.
+- **One run, n = 100.** The gap to the baselines (0/100, 1/100) is far outside the intervals
+  above. Differences of a few hundredths in IoU, and the per-complexity rows (n = 12 to 18), are
+  within noise.
 
 ## Next steps
 
