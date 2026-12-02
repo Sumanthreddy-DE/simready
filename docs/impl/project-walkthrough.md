@@ -6,7 +6,7 @@
 
 **SimReady checks mechanical CAD geometry, lets an LLM explain or generate simple parts, and is evolving into a way to measure—and eventually train—AI CAD generators.**
 
-It began as a portfolio project for MecAgent. The application was sent on October 5 and the GenCAD technical-test response on November 15, 2026, according to `BACKLOG.md`. The project now contains both a usable prototype and several research experiments. They share geometry tools, but they are not one finished AI model.
+It began as a portfolio project. The project now contains both a usable prototype and several research experiments. They share geometry tools, but they are not one finished AI model.
 
 Three terms first:
 

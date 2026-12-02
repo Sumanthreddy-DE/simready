@@ -92,3 +92,12 @@ Archive/sessions/*.tmp
 /STATE.md
 /SESSION-END.md
 /BACKLOG.md
+
+# Job-application notes: kept on disk, not published
+/docs/strategy/mecagent-apply-narrative-2026-07-20.md
+/docs/strategy/mecagent-gap-and-drift-2026-05-26.md
+/docs/session-prompts.md
+/docs/exec-plans/completed/path-c-4week.md
+/Archive/brainstorming/Brainstorming-Session-2026-04-15.md
+/Archive/planning/next-iteration-notes.md
+/Archive/memory/project_open-questions-wk2.md

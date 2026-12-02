@@ -53,7 +53,7 @@ Canonical terms for this codebase. Read this before writing or reviewing code so
 
 ## Stakeholders / external context
 
-- **MecAgent** — Target employer (ML/AI Founding Engineer role). Application sent 2026-10-05. Current evidence and follow-up work are tracked in `BACKLOG.md`; historical application narratives are not current status.
+- **MecAgent** — Publisher of the public GenCAD-Code technical test and metric code used by the GenCAD experiments.
 - **GrabCAD** — Source of real-world STEPs. Anti-bot + login walls block scraping; pivot is curated 10-STEP manual download.
 - **NAFEMS / ASME PTC** — Authoritative FEA standards, but mostly paywalled. Public fallbacks for the RAG corpus: vendor whitepapers, MIT OCW, NIST handbook chapters.
 
@@ -80,5 +80,5 @@ Canonical terms for this codebase. Read this before writing or reviewing code so
 - `docs/impl/workspace-artifacts.md` — canonical local artifact paths and provenance.
 - `docs/validation/` — synth + real-CAD validation tables.
 - `docs/impl/brepnet-implementation-notes.md` — BRepSAGE model + dataset notes.
-- `BACKLOG.md` Strategic Context section — wk-3 priorities, contrarian review summary, gaps vs JD table.
+- `BACKLOG.md` Strategic Context section — wk-3 priorities and contrarian review summary.
 - `~/.claude/projects/C--.../memory/project_simready.md` — live status (this file's companion in auto-memory).

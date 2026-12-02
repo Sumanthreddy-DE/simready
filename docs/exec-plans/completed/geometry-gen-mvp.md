@@ -5,7 +5,7 @@
 **Status evidence:** SimReady STATE.md Done: 'geometry-gen-mvp v1: typed Pydantic DSL + trusted executor (ADR 0001) + build_part tool'
 
 **Owning backlog item:** `S1 · geometry-gen-mvp` (BACKLOG.md).
-**Strategy context:** rank 5 of `docs/strategy/mecagent-gap-and-drift-2026-05-26.md` — closes the JD's first bullet ("geometry generation"), currently zero coverage.
+**Strategy context:** rank 5 of an internal strategy note (local only, not published) — closes the JD's first bullet ("geometry generation"), currently zero coverage.
 
 The MecAgent JD's headline ask is generation, not analysis. SimReady is analysis-only today. This MVP adds a constrained generate → validate → refine loop so the LLM can emit small parts on demand and the existing pipeline + BRepSAGE judge them.
 
