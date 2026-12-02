@@ -295,9 +295,9 @@ How to read it:
   100 images (1/100 valid).
 - **All 12 failures are runaway generations** (output hits the token limit mid-line, usually
   after more sketches than the reference). No CadQuery API errors.
-- **Geometry is the weak part, and it falls with complexity.** IoU is bimodal (median 0.047,
-  22 of 88 at ≥ 0.5). Single-sketch parts: VSR 1.00, mean IoU 0.31; 4–8 sketches: VSR 0.69,
-  mean IoU 0.10.
+- **Geometry is the weak part, and IoU falls with complexity.** IoU is bimodal (median 0.047,
+  22 of 88 at ≥ 0.5). Single-sketch parts: VSR 1.00, mean IoU 0.31; 4–8 sketches: VSR 0.77,
+  mean IoU 0.09 (IoU falls with sketch count; VSR does not).
 - **The metric compares surface shells, not volumes.** `best_iou.py` voxelizes without
   `.fill()`, so two near-identical solids can score near zero (a tube: 0.010 shell vs 0.588
   filled). Re-scored with only `.fill()` added: mean 0.563. The headline stays MecAgent's

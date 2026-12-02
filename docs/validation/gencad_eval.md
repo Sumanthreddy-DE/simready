@@ -84,14 +84,14 @@ Run 2026-10-07 on a T4, ~81 s per example (2 h 15 min for 100 rows).
 - **Geometry is the weak part.** Mean IoU over the 88 runnable programs is 0.256, but the
   median is 0.047: 50 of 88 are below 0.1, 22 are at 0.5 or above, 6 at ≥ 0.95. The two IoU = 1.0 parts are
   a plain rectangular plate (idx 400) and a disc (idx 2440).
-- **Accuracy falls with part complexity** (sketches in the reference program):
+- **IoU falls with part complexity** (VSR does not: it is 0.58 at 3 sketches and 0.77 at 4–8) (sketches in the reference program):
 
   | Reference sketches | n | VSR | mean IoU | predicted sketch count = reference |
   |---|---|---|---|---|
   | 1 | 57 | 1.00 | 0.312 | 41/57 |
   | 2 | 18 | 0.78 | 0.199 | 6/18 |
   | 3 | 12 | 0.58 | 0.147 | 2/12 |
-  | 4–8 | 13 | 0.69 | 0.10 | 4/13 |
+  | 4–8 | 13 | 0.77 | 0.09 | 4/13 |
 
 ## Stop rules
 
