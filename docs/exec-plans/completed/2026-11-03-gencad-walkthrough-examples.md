@@ -1,4 +1,4 @@
-# apply-call-walkthrough — four GenCAD examples — task brief
+# GenCAD walkthrough — four examples — task brief
 
 **Status:** done
 **Last verified:** 2026-11-03
@@ -15,7 +15,7 @@ Never touch that checkout, its branch, `simready/`, `tests/`, `README.md` or the
 
 ## Deliverable
 
-`docs/validation/gencad_examples.md` — a one-page walkthrough aid for a call with MecAgent,
+`docs/validation/gencad_examples.md` — a one-page walkthrough aid for a live technical walkthrough,
 four examples, each with: idx, what it shows (2–3 sentences), the numbers, and side-by-side
 renders of the reference and the generated part. Images in
 `docs/validation/gencad/examples/`. Link the new page from the "Files and how to reproduce"

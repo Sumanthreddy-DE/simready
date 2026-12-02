@@ -2,7 +2,7 @@
 
 **Goal:** Add ML-based geometry analysis, human-readable reporting, remaining checks, and visual UI to SimReady.
 
-**Phase 2 principle:** ML layer first — it's the highest-value differentiator. Report format second — it's what users (and interviewers) actually see. Visual UI last — it builds on both.
+**Phase 2 principle:** ML layer first — it's the highest-value differentiator. Report format second — it's what users actually see. Visual UI last — it builds on both.
 
 **Timeline estimate:** ~2 weeks focused work.
 

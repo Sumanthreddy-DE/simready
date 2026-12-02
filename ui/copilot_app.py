@@ -31,7 +31,7 @@ from simready.copilot.agent import AgentResponse, CopilotAgent
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Ordered (dir, label) so the dropdown renders synth-first, real-second with
-# a header row per source so the recruiter can tell which is which.
+# a header row per source so the user can tell which is which.
 DEMO_SOURCES: tuple[tuple[Path, str], ...] = (
     (REPO_ROOT / "tests" / "data", "fixture"),
     (REPO_ROOT / "data" / "parametric_degraded", "synth"),

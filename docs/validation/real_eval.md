@@ -43,7 +43,7 @@ The training distribution is to blame, not the architecture:
 - "Clean" examples are the same parametric primitives without injection — i.e. smooth box/cylinder/boolean geometry from `generate_parametric_steps.py`.
 - Real production parts have NURBS surfaces, imported fillets, manufactured features (chamfers, drafts, knurls), and tight aspect ratios that *resemble* the injected sliver/open-shell features at the GraphSAGE-feature level — small areas, narrow UV bands, sharp dihedral angles.
 
-So the model has not learned "is this part defective?". It has learned "do these face features look like the synthetic positive class?", and on real CAD the answer is almost always yes. This is exactly the gap the strategy doc (`docs/strategy/mecagent-gap-and-drift-2026-05-26.md` D1) called out — recall on the leaky synthetic val is *not* a generalization guarantee — now quantified on real geometry instead of inferred.
+So the model has not learned "is this part defective?". It has learned "do these face features look like the synthetic positive class?", and on real CAD the answer is almost always yes. This is exactly the gap an internal strategy note (local only, not published) called out — recall on the leaky synthetic val is *not* a generalization guarantee — now quantified on real geometry instead of inferred.
 
 ### 2. ML aggregate diverges from rule mean — same OOD direction, smaller magnitude
 
@@ -59,11 +59,11 @@ This was the bigger surprise. The face-count precheck (`--max-faces=800`) is wha
 
 The new subprocess guard in `scripts/eval_real_cad.py` (spawn child + `Process.terminate()` after 60 s) hard-kills these and lets the batch complete. That is correct for *this* eval, but it is a script-level workaround — the underlying pipeline is still hang-prone if called from anywhere else (the Streamlit UI, the copilot tool, a CI run). Open backlog item: `analyze-file-occ-hang-per-check` (see below).
 
-### 4. What this proves about the model — narrative for an interviewer
+### 4. What this proves about the model
 
 - The OOD gap is real, large, and quantified. 7/7 false positives at high confidence is not a "needs more data" finding, it is a "training distribution doesn't cover the deployment distribution" finding.
 - The hold-out is doing its job: this is exactly the diagnostic value a real eval set is supposed to provide. Without it the only honest number was the leakage-free synthetic val (0.756); we'd have been guessing about real-CAD behaviour.
-- The right framing for MecAgent: "I built a held-out real-CAD probe specifically to surface OOD failures, and it surfaced them. The model is a credible pipeline + training loop + dual-backend with provenance + leakage-free eval, *not* a deployed defect detector. The remaining gap is data — real-CAD positives (labelled defect parts) and a real-CAD-aware negative augmentation strategy. Synthetic injection on parametric solids is insufficient." This is the same line the strategy doc takes; the eval is now the evidence for it.
+- The accurate summary: the held-out real-CAD probe was built specifically to surface OOD failures, and it surfaced them. The model is a credible pipeline + training loop + dual-backend with provenance + leakage-free eval, *not* a deployed defect detector. The remaining gap is data — real-CAD positives (labelled defect parts) and a real-CAD-aware negative augmentation strategy. Synthetic injection on parametric solids is insufficient. The internal strategy note took the same line; the eval is now the evidence for it.
 
 ### Files / repro
 

@@ -1,4 +1,4 @@
-# Hiring-engineer audit: README setup, demos, and results
+# Fresh-clone audit: README setup, demos, and results
 
 > Preserved in the original `Mech/SimReady` repository on 2026-10-21. The checkout path and observations below describe the temporary fresh-clone audit, not a new execution in this repository. See BACKLOG `audit-reports-followup`.
 
@@ -15,7 +15,7 @@ The most urgent problems are result/artifact correspondence, fresh-checkout repr
 
 ## Scope and execution limits
 
-The requested audit was to act as a first-time CAD/AI hiring engineer: use only README.md as the setup guide, attempt the Streamlit chat and `build_part` paths, check results against scripts, change no files, and report blockers without praise.
+The requested audit was to act as a first-time CAD/AI engineer evaluating the repository: use only README.md as the setup guide, attempt the Streamlit chat and `build_part` paths, check results against scripts, change no files, and report blockers without praise.
 
 - All project reads were within this checkout. External author environments were not inspected or used.
 - After README commands failed, implementation and committed records were inspected to diagnose discrepancies. Such recovery steps are identified below; they were not supplied by the README.
@@ -301,7 +301,7 @@ Stored checker records contain 88 generated and 88 reference rows. Comparing fin
 | Multi-turn chat, per-face rendering, provider switching | No runtime verification because Streamlit did not launch. |
 | Learned-checkpoint inference and provenance reporting | Checkpoint file exists; actual loading and prediction were not exercised. |
 
-## 3. What a hiring engineer would doubt first, ranked
+## 3. What a first-time reader would doubt first, ranked
 
 ### 1. Whether the results belong to the shipped artifact
 

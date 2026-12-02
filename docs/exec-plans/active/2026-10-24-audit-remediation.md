@@ -116,11 +116,11 @@ Record canonical local paths, task, ignored/tracked status, provenance, SHA-256 
 
 - [x] **Step 2: Update current status**
 
-STATE: current branch/workspace, CLI fix evidence, preserved assets, next action = fresh-clone README/demo remediation; keep SP1 paused. BACKLOG: mark Phase 1 inventory and asset preservation complete with evidence; leave fresh-clone and archiving/worktree items open; remove only recovered-loss subtask after checking `docs/finetune_results.md` and `trainer_state.json`. Mark historical application instructions explicitly historical rather than deleting their narrative.
+STATE: current branch/workspace, CLI fix evidence, preserved assets, next action = fresh-clone README/demo remediation; keep SP1 paused. BACKLOG: mark Phase 1 inventory and asset preservation complete with evidence; leave fresh-clone and archiving/worktree items open; remove only recovered-loss subtask after checking `docs/finetune_results.md` and `trainer_state.json`. Mark historical status notes explicitly historical rather than deleting their narrative.
 
 - [x] **Step 3: Reconcile glossary and plan metadata**
 
-CONTEXT: verify live tool count and RAG behavior against code; remove volatile test totals and old application timing. SP1 plan: `Status: paused`, current verification date, resume at Task 2 review per `.superpowers/sdd/progress.md`. Local lessons: state the canonical workspace while assets remain in both places pending retirement. Archive index: point live status to repo `STATE.md`/`BACKLOG.md` and current plan to active/completed exec-plan directories; do not move archive content.
+CONTEXT: verify live tool count and RAG behavior against code; remove volatile test totals and old dated status notes. SP1 plan: `Status: paused`, current verification date, resume at Task 2 review per `.superpowers/sdd/progress.md`. Local lessons: state the canonical workspace while assets remain in both places pending retirement. Archive index: point live status to repo `STATE.md`/`BACKLOG.md` and current plan to active/completed exec-plan directories; do not move archive content.
 
 - [x] **Step 4: Verify documentation claims**
 

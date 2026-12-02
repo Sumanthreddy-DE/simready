@@ -72,7 +72,7 @@ logs/
 # Local agent harness scratch
 .claude/
 
-# Job descriptions: local only (public repo)
+# Private reference notes: local only (public repo)
 docs/jobs/
 
 # SP1 benchmark working runs (official logs are copied, gzipped, to docs/validation/bench_v1/)
@@ -93,9 +93,8 @@ Archive/sessions/*.tmp
 /SESSION-END.md
 /BACKLOG.md
 
-# Job-application notes: kept on disk, not published
-/docs/strategy/mecagent-apply-narrative-2026-07-20.md
-/docs/strategy/mecagent-gap-and-drift-2026-05-26.md
+# Private notes: kept on disk, not published
+/docs/strategy/mecagent-*.md
 /docs/session-prompts.md
 /docs/exec-plans/completed/path-c-4week.md
 /Archive/brainstorming/Brainstorming-Session-2026-04-15.md

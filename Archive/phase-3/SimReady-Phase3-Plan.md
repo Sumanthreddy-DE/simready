@@ -1,6 +1,6 @@
 # SimReady Phase 3: Demo-Ready & Real-World Hardening
 
-**Goal:** Take SimReady from "working pipeline with scaffold UI" to "demo-ready product" suitable for showing to MecAgent (AI CAD copilot company), portfolio presentation, and real-world GrabCAD models.
+**Goal:** Take SimReady from "working pipeline with scaffold UI" to "demo-ready product" suitable for live demos and real-world GrabCAD models.
 
 **Predecessor:** Phase 1 (core pipeline) and Phase 2 (ML layer + reports) are complete. See `SimReady-Phase1-Plan.md` and `SimReady-Phase2-Plan.md` for history. 58 tests pass. CLI, JSON, HTML reports all work. Streamlit UI is scaffold only.
 

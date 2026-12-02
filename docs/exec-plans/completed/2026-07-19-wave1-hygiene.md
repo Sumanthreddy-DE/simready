@@ -421,9 +421,9 @@ User pushes (hook prints the line). After push: `gh run list --limit 2` and `gh 
 - Modify: `BACKLOG.md`
 - Modify: `STATE.md` (user authorized hand-edit 2026-07-19)
 
-- [ ] **Step 1: Correct the false application line**
+- [ ] **Step 1: Correct a false archived status line**
 
-In `BACKLOG.md` Archived: `**2026-05-18 · apply-timeline-tight** — Application sent to MecAgent at v0.4.0-apply (34a93e7). Item obsolete.` → `**2026-05-18 · apply-timeline-tight** — CORRECTED 2026-07-19: application was NEVER sent; v0.4.0-apply tagged the prep snapshot only. Apply deferred until project substantial (user decision 2026-07-19).`
+In `BACKLOG.md` Archived, correct the 2026-05-18 entry: the `v0.4.0-apply` tag (34a93e7) marks a snapshot only; the item it closed stays open (user decision 2026-07-19).
 
 - [ ] **Step 2: Add the wave plan section**
 
@@ -432,8 +432,8 @@ Insert after the severity rubric block, replacing nothing:
 ```markdown
 ## Triage 2026-07-19 — wave plan (Fable session)
 
-Application to MecAgent NEVER sent (v0.4.0-apply = prep tag). New goal: make the
-project substantial, then apply. Full assessment in session transcript; dashboard:
+`v0.4.0-apply` is a snapshot tag only. New goal: make the project substantial.
+Full assessment in session transcript; dashboard:
 
 **Wave 1 — hygiene (DONE this session, see Done):** truth sweep (docstrings +
 build_part system prompt + README counts), render→png_render rename, repo-root
@@ -462,7 +462,7 @@ Add `## Done this session (2026-07-19)` above the 2026-05-31 block, one line per
 
 - [ ] **Step 4: Refresh STATE.md**
 
-Update `Last touched: 2026-07-19`; `## Done` gains one line (`Wave-1 hygiene batch: truth sweep, png_render rename, path anchoring, seed RAG index, CI — see BACKLOG Done 2026-07-19`); `## Doing` → `Wave 2 next: gen v2 live-LLM runner (docs/session-prompts.md Stream A) + Kimi second backend`; `## Pipeline` reordered to the wave plan; `## Resume here` → paste Stream A prompt; add Landmine: `Memory + old BACKLOG claimed "applied to MecAgent 2026-05-18" — FALSE, never applied (corrected 2026-07-19)`.
+Update `Last touched: 2026-07-19`; `## Done` gains one line (`Wave-1 hygiene batch: truth sweep, png_render rename, path anchoring, seed RAG index, CI — see BACKLOG Done 2026-07-19`); `## Doing` → `Wave 2 next: gen v2 live-LLM runner (docs/session-prompts.md Stream A) + Kimi second backend`; `## Pipeline` reordered to the wave plan; `## Resume here` → paste Stream A prompt; add Landmine: `Memory + old BACKLOG misread the v0.4.0-apply tag as a release milestone — it is a snapshot only (corrected 2026-07-19)`.
 
 - [ ] **Step 5: Commit**
 

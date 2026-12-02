@@ -5,7 +5,7 @@
 **Status:** proposed — no cleanup authorized or performed  
 **Last verified:** 2026-10-21  
 **Scope:** the two folders under `C:\Users\suman\Desktop\Docs\Job\Projects\Mech`  
-**Companion:** `hiring-engineer-readme-audit.md` in this directory
+**Companion:** `fresh-clone-readme-audit.md` in this directory
 
 ## User decisions
 
@@ -101,10 +101,10 @@ Mech/
 | Location | Observed problem | Proposed action |
 |---|---|---|
 | `STATE.md` resume section | Launch in main folder, edit another folder because of memory routing | Replace after consolidation with one launch/edit location; verify harness routing separately |
-| `BACKLOG.md` opening | Current-looking July triage includes “NEVER sent” and “not yet sent” while October update says application sent | Keep current truth at top; clearly isolate historical snapshots |
+| `BACKLOG.md` opening | Current-looking July triage contradicts the October status update | Keep current truth at top; clearly isolate historical snapshots |
 | `BACKLOG.md` completed sections | Multiple “Done this session” sections spanning months | Compress/index completed history; preserve issue IDs and commits |
 | `BACKLOG.md` `finish-or-relabel-finetune` | Still asks to recover loss numbers that STATE and finetune results say were recovered | Verify primary results, remove completed subtasks, leave real remaining eval work |
-| `CONTEXT.md` | Three tools, two-head description, empty RAG corpus, 160-test environment statement and old application timing | Reconcile with live code and current evidence; remove volatile test counts from glossary |
+| `CONTEXT.md` | Three tools, two-head description, empty RAG corpus, 160-test environment statement and old dated status notes | Reconcile with live code and current evidence; remove volatile test counts from glossary |
 | `STATE.md` | Mixes historical 202-test and later 227-test summaries | Date/version historical counts or replace with test-command pointer; do not invent a new count |
 | SP1 implementation plan | `Status: active` while STATE/BACKLOG say paused | Mark paused with accurate resume checkpoint; retain branch and plan |
 | `Archive/README.md` | “Current plan” points at old non-completed path; live status/session pointers use old memory locations | Point current status to repo STATE/BACKLOG; confirm harness-specific paths separately |
@@ -139,7 +139,7 @@ These findings establish that the setup is **not fully up to date**. They do not
 1. README owns public installation/demo commands and high-level verified results.
 2. STATE owns current focus, workspace/branch, next action and blockers; keep it short.
 3. BACKLOG owns open issue status; avoid another parallel roadmap in its preamble.
-4. CONTEXT owns vocabulary and stable domain meaning, not test totals or application dates.
+4. CONTEXT owns vocabulary and stable domain meaning, not test totals or status dates.
 5. Validation docs own experiment-specific datasets, checkpoint identity, commands and raw-output links.
 6. Archive index owns historical-material navigation, not live instructions.
 
@@ -173,7 +173,7 @@ Remote currency was not checked in this proposal. Before any future integration 
 
 Read both reports in `C:\Users\suman\Desktop\simready-fresh\docs\validation\`:
 
-- `hiring-engineer-readme-audit.md`
+- `fresh-clone-readme-audit.md`
 - `simready-workspace-organization-proposal.md`
 
 The target project is `C:\Users\suman\Desktop\Docs\Job\Projects\Mech\SimReady`; `SimReady-gencad` is its linked worktree. The user wants one everyday workspace, temporary worktrees only when needed, and preservation of paused SP1 work and all unique local assets.

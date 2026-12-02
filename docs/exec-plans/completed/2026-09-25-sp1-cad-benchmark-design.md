@@ -234,7 +234,7 @@ Validate/build/check run in a killable subprocess with a 60 s timeout.
 | `python -m simready.bench replay <run> <attempt_id>` | rebuild one attempt, verify its geometric fingerprint | no |
 | `python -m simready.bench report <runs...>` | produce the `bench_v1.md` tables | no |
 
-**README requirement:** a recruiter with no API keys can reproduce every published number from
+**README requirement:** a reader with no API keys can reproduce every published number from
 the committed official logs (D7). Two paths, both stated in the README with exact commands:
 - **Quick path:** `report` only. Plain Python, no OCC; reads logged results; about a minute.
 - **Full path:** set up the OCC conda env (~10–15 min), then `regrade` (re-grades every logged spec

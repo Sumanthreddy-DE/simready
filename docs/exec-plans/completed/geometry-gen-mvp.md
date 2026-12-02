@@ -5,9 +5,9 @@
 **Status evidence:** SimReady STATE.md Done: 'geometry-gen-mvp v1: typed Pydantic DSL + trusted executor (ADR 0001) + build_part tool'
 
 **Owning backlog item:** `S1 · geometry-gen-mvp` (BACKLOG.md).
-**Strategy context:** rank 5 of an internal strategy note (local only, not published) — closes the JD's first bullet ("geometry generation"), currently zero coverage.
+**Strategy context:** rank 5 of an internal strategy note (local only, not published) — adds geometry generation, which SimReady did not cover.
 
-The MecAgent JD's headline ask is generation, not analysis. SimReady is analysis-only today. This MVP adds a constrained generate → validate → refine loop so the LLM can emit small parts on demand and the existing pipeline + BRepSAGE judge them.
+AI CAD tools are expected to generate geometry, not only analyse it. SimReady is analysis-only today. This MVP adds a constrained generate → validate → refine loop so the LLM can emit small parts on demand and the existing pipeline + BRepSAGE judge them.
 
 ## Locked decisions
 
@@ -16,7 +16,7 @@ The MecAgent JD's headline ask is generation, not analysis. SimReady is analysis
 | 1 | Exec model | **A** — JSON DSL → trusted `build_shape(spec)`. No LLM code ever exec'd. | Grammar is tiny (2 primitives + 2 booleans + translate); codegen-with-sandbox adds attack surface without adding capability. Maps onto the existing structured tool-call architecture in `simready/copilot/agent.py`. |
 | 2 | Refine-loop semantics | **R1** — separate tools, LLM-driven multi-turn loop. `build_part` and `analyze_geometry` are independent tools; the LLM decides whether to refine after reading analyze. | Reuses the existing `agent.py` multi-turn loop; zero new control flow; bounded by `max_turns`. |
 | 3 | DSL surface (v1) | **G1** — `box`, `cyl` (axis fixed `+Z`), `fuse`, `cut`. Integer step-index refs. Matches `scripts/generate_parametric_steps.py` exactly. | Same vocab the model was trained on. Smallest viable schema. |
-| 4 | Ship gate | **E_grammar** — 5 hand-written natural-language prompts, one per `generate_parametric_steps.py` category (`normal_box`, `thin_plate`, `l_bracket`, `bracket_with_hole`, `small_feature_box`). Each must round-trip to a schema-valid + OCC-valid STEP whose face count falls in a hand-checked range (`[6,6]` for single-box archetypes, `[10,14]` for L-bracket fuse, `[6,10]` for a box-minus-through-cyl — exact face counts were sanity-checked against `tests/test_gen_build.py`). | Maps the ship gate onto the model's training distribution. Defensible interview claim. |
+| 4 | Ship gate | **E_grammar** — 5 hand-written natural-language prompts, one per `generate_parametric_steps.py` category (`normal_box`, `thin_plate`, `l_bracket`, `bracket_with_hole`, `small_feature_box`). Each must round-trip to a schema-valid + OCC-valid STEP whose face count falls in a hand-checked range (`[6,6]` for single-box archetypes, `[10,14]` for L-bracket fuse, `[6,10]` for a box-minus-through-cyl — exact face counts were sanity-checked against `tests/test_gen_build.py`). | Maps the ship gate onto the model's training distribution. The claim stays within tested ground. |
 | 5 | Module layout | **T1** — new `simready/gen/{spec,build}.py` + `build_part` tool in `simready/copilot/tools.py` + `scripts/simready_gen.py` CLI. | Clean separation; matches existing `simready/copilot/` layout. |
 
 ### Unilateral build-side decisions (not separately approved; flag if wrong)
@@ -123,7 +123,7 @@ Bounding-box clamp on dims keeps generated parts inside the parametric distribut
 - Named refs (G3) — only if the LLM's index-ref error rate is high.
 - Parametric variables / conditionals / loops — the LLM does parameterization in its head.
 - Streamlit UI panel for generation. Add after the agent loop ships.
-- A `view-as-code` toggle that pretty-prints the executed spec as pythonOCC source — interview optics, not a v1 requirement.
+- A `view-as-code` toggle that pretty-prints the executed spec as pythonOCC source — readability aid, not a v1 requirement.
 
 ## Ship sequence
 
@@ -135,4 +135,4 @@ Bounding-box clamp on dims keeps generated parts inside the parametric distribut
 
 - **The LLM may emit specs that round-trip but produce parts the user didn't ask for** (e.g. an L-bracket with the upright on the wrong side). E_grammar's face-count gate catches gross topology errors but not orientation/placement errors. Mitigation: human-eye the 5 E_grammar outputs once before claiming "the loop works."
 - **The training data was synthetic parametric** (`generate_parametric_steps.py`). The defect head is OOD on real CAD (per `real_eval.md`) — when `build_part` produces something close to the training distribution, the defect head should at least not over-fire as badly as on real industrial parts. If it does over-fire even on generated parts, that is its own diagnostic finding (the head is fragile, period) — capture it in the e2e run results.
-- **Subprocess overhead** (~5–10 s spawn on Windows) means each build adds latency. Acceptable for a demo; if interview-day responsiveness matters, swap to a persistent worker subprocess later.
+- **Subprocess overhead** (~5–10 s spawn on Windows) means each build adds latency. Acceptable for a demo; if interactive responsiveness matters, swap to a persistent worker subprocess later.
