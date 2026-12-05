@@ -1,5 +1,8 @@
 # Serving the fine-tuned copilot (day 20)
 
+> **Status: closed 2026-12-05, never evaluated.** See `docs/finetune_results.md`. This guide
+> is kept as a record; the eval runs it describes were never done.
+
 How to run the QLoRA-fine-tuned Qwen2.5-3B behind an OpenAI-compatible endpoint
 so the **existing** agent, eval script, and Streamlit UI use it unchanged.
 

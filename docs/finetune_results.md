@@ -1,5 +1,11 @@
 # Fine-Tune Eval Results
 
+> **Status: closed 2026-12-05, never evaluated.** Training finished and the loss recovered
+> (see "Training run" below), but the gold-set eval of base vs LoRA never ran. The merged q8_0
+> GGUF was not available locally, and the work was closed rather than rerun. The base
+> and LoRA columns below stay empty. No tool-use quality claim can be made for this
+> fine-tune.
+
 **Model:** Qwen2.5-3B-Instruct + QLoRA (r=16, alpha=32, q/k/v/o/gate/up/down proj)  
 **Base for comparison:** Qwen2.5-3B-Instruct q8_0 GGUF — served through the *same* local
 llama-server stack as the LoRA column, so the comparison isolates the fine-tune  
@@ -82,7 +88,7 @@ curve, no overfitting check. Low loss on teacher-generated traces means the stud
 the teacher's format; it says nothing about tool-use quality. That is the gold-set eval below.
 
 ## Summary comparison table
-*(Llama-70B ref = gold n=50, 2026-05-24. Base/LoRA columns filled after Day 17/18.)*
+*(Llama-70B ref = gold n=50, 2026-05-24. Base/LoRA columns never filled: closed unevaluated 2026-12-05.)*
 
 | Metric | Llama-70B (ref) | Qwen2.5-3B (base) | Qwen2.5-3B+LoRA |
 |---|---|---|---|
