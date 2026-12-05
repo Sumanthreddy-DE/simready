@@ -90,6 +90,7 @@ Archive/sessions/*.tmp
 
 # Session handoff files: kept on disk, not published
 /STATE.md
+/STATE-archive.md
 /SESSION-END.md
 /BACKLOG.md
 
