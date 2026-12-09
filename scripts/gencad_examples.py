@@ -53,7 +53,7 @@ def shaded_colors(triangles: list) -> list[tuple[float, float, float, float]]:
 
 
 def render_step(idx: int, role: str, source: Path) -> dict:
-    shape = _read_step(str(source))
+    shape = _read_step(str(source), heal=False)
     if shape is None:
         raise RuntimeError(f"Cannot read STEP: {source}")
     # Exact geometry bounds before tessellation; do not use cached mesh bounds.
@@ -62,7 +62,7 @@ def render_step(idx: int, role: str, source: Path) -> dict:
     bounds = bbox.Get()
     dimensions = [bounds[i + 3] - bounds[i] for i in range(3)]
     faces = sum(1 for _ in iter_faces(shape))
-    triangles, _ = _extract_triangles(shape, {})
+    triangles, _, _ = _extract_triangles(shape, {})
     target = RESULTS / "examples" / f"{idx}_{role}.png"
     result = _save_png(
         triangles, shaded_colors(triangles), target, width=WIDTH, height=HEIGHT

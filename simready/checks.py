@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from simready.occ_utils import build_edge_face_map, edge_length, uv_bounds
+from simready.occ_utils import build_edge_face_map, edge_length
 
 try:
     from OCC.Core.BOPAlgo import BOPAlgo_ArgumentAnalyzer
@@ -146,28 +146,50 @@ def _iter_edges(shape: Any) -> list[Any]:
     return edges
 
 
-def _edge_to_face_indices(shape: Any) -> dict[int, list[int]]:
-    edge_face_map = build_edge_face_map(shape)
-    if edge_face_map is None:
-        return {}
+def _faces_by_edge_map_index(shape: Any, edge_face_map: Any) -> dict[int, list[int]]:
+    """Map each ``edge_face_map`` index (1-based) to the 0-based indices of its faces.
 
-    faces = _iter_faces(shape)
-    face_lookup: dict[int, Any] = {record.index: record.face for record in faces}
-    reverse_lookup = {id(face): index for index, face in face_lookup.items()}
-    mapping: dict[int, list[int]] = {}
-    for edge_idx in range(1, edge_face_map.Size() + 1):
-        attached: list[int] = []
-        face_list = edge_face_map.FindFromIndex(edge_idx)
-        for pos in range(1, face_list.Size() + 1):
-            try:
-                face = face_list.Value(pos)
-                face_index = reverse_lookup.get(id(face))
-                if face_index is not None:
-                    attached.append(face_index)
-            except Exception:
-                continue
-        mapping[edge_idx] = attached
+    Built by walking each face's edges and asking the map for the edge's index
+    (``FindIndex`` matches by shape identity, ignoring orientation), so it works
+    under pythonocc and OCP. Before 2026-12-09 this matched faces by Python
+    ``id()`` of fresh wrapper objects, which never matched: every edge got an
+    empty list and no edge-based check attributed per-face scores.
+    """
+    from simready.occ_compat import TopAbs_EDGE as _EDGE, TopExp_Explorer as _Explorer
+
+    if edge_face_map is None or _Explorer is None:
+        return {}
+    mapping: dict[int, list[int]] = {index: [] for index in range(1, edge_face_map.Size() + 1)}
+    for record in _iter_faces(shape):
+        explorer = _Explorer(record.face, _EDGE)
+        while explorer.More():
+            faces = mapping.get(edge_face_map.FindIndex(explorer.Current()))
+            if faces is not None and record.index not in faces:
+                faces.append(record.index)
+            explorer.Next()
     return mapping
+
+
+def _edge_to_face_indices(shape: Any) -> dict[int, list[int]]:
+    return _faces_by_edge_map_index(shape, build_edge_face_map(shape))
+
+
+def _unique_edges_with_faces(shape: Any) -> list[tuple[Any, list[int]]]:
+    """Each edge of ``shape`` once, with the 0-based indices of its faces.
+
+    A ``TopExp_Explorer`` edge walk visits a shared edge once per face (twice
+    on a closed solid), which doubled the edge counts in finding details.
+    """
+    from simready.occ_compat import topods as _topods
+
+    edge_face_map = build_edge_face_map(shape)
+    if edge_face_map is None or _topods is None:
+        return []
+    faces_by_index = _faces_by_edge_map_index(shape, edge_face_map)
+    return [
+        (_topods.Edge(edge_face_map.FindKey(index)), faces_by_index.get(index, []))
+        for index in range(1, edge_face_map.Size() + 1)
+    ]
 
 
 def _cylindrical_face_radii(shape: Any) -> dict[int, float]:
@@ -198,7 +220,7 @@ def check_degenerate_geometry(shape: Any, geometry_summary: Any) -> CheckResult:
         )
 
     zero_length_edges = 0
-    for edge in _iter_edges(shape):
+    for edge, _faces in _unique_edges_with_faces(shape):
         if abs(edge_length(edge)) <= DEGENERATE_EDGE_TOLERANCE:
             zero_length_edges += 1
 
@@ -342,15 +364,12 @@ def check_short_edges(shape: Any, geometry_summary: Any) -> CheckResult:
 
     short_edges = 0
     per_face: dict[int, float] = {}
-    edge_face_map = build_edge_face_map(shape)
-    attached_faces = _edge_to_face_indices(shape) if edge_face_map is not None else {}
-
-    for edge_index, edge in enumerate(_iter_edges(shape), start=1):
+    for edge, face_indices in _unique_edges_with_faces(shape):
         length = edge_length(edge)
         if DEGENERATE_EDGE_TOLERANCE < length < threshold:
             short_edges += 1
             severity_score = min(1.0, max(0.1, 1.0 - (length / threshold)))
-            for face_index in attached_faces.get(edge_index, []):
+            for face_index in face_indices:
                 per_face[face_index] = max(per_face.get(face_index, 0.0), severity_score)
 
     if not short_edges:
@@ -422,14 +441,12 @@ def check_small_features(shape: Any, geometry_summary: Any) -> CheckResult:
             small_faces += 1
             per_face[record.index] = max(per_face.get(record.index, 0.0), min(1.0, max(0.1, 1.0 - (area / face_threshold))))
 
-    edge_face_map = build_edge_face_map(shape)
-    attached_faces = _edge_to_face_indices(shape) if edge_face_map is not None else {}
-    for edge_index, edge in enumerate(_iter_edges(shape), start=1):
+    for edge, face_indices in _unique_edges_with_faces(shape):
         length = edge_length(edge)
         if DEGENERATE_EDGE_TOLERANCE < length < edge_threshold:
             small_edges += 1
             edge_score = min(1.0, max(0.1, 1.0 - (length / edge_threshold)))
-            for face_index in attached_faces.get(edge_index, []):
+            for face_index in face_indices:
                 per_face[face_index] = max(per_face.get(face_index, 0.0), edge_score)
 
     if not small_faces and not small_edges:
@@ -645,29 +662,43 @@ def check_orientation_nuance(shape: Any, geometry_summary: Any) -> CheckResult:
 
 
 def check_sharp_edges(shape: Any, threshold_degrees: float = 15.0) -> CheckResult:
-    if BRepAdaptor_Surface is None:
+    """Flag knife edges: two faces meeting at a dihedral angle below ``threshold_degrees``.
+
+    The dihedral angle is ``180 - angle between the outward normals``, both
+    normals taken at the edge's midpoint. A box edge is 90 degrees and a
+    tangent fillet 180, so neither is flagged; a 5 degree wedge tip is.
+    Concave slits (normals also nearly opposite) are flagged the same way.
+
+    Before 2026-12-09 this check never fired (``_edge_to_face_indices`` was
+    always empty), and its test was inverted: it compared the normal angle,
+    taken at each face's UV centre, against the threshold, so it would have
+    flagged tangent and coplanar faces instead of sharp ones.
+    """
+    from simready import occ_compat
+
+    if not occ_compat.OCC_AVAILABLE:
         return _result()
 
     findings: list[dict[str, Any]] = []
     per_face: dict[int, float] = {}
     faces = {record.index: record.face for record in _iter_faces(shape)}
-    attached_faces = _edge_to_face_indices(shape)
     sharp_edges = 0
 
-    for edge_index, face_indices in attached_faces.items():
+    for edge, face_indices in _unique_edges_with_faces(shape):
         if len(face_indices) != 2:
             continue
         try:
-            normal_a = _face_normal_for_check(faces[face_indices[0]])
-            normal_b = _face_normal_for_check(faces[face_indices[1]])
+            normal_a = _outward_normal_at_edge(faces[face_indices[0]], edge)
+            normal_b = _outward_normal_at_edge(faces[face_indices[1]], edge)
             angle = _angle_between_normals(normal_a, normal_b)
         except Exception:
             continue
         if angle is None:
             continue
-        if angle < threshold_degrees:
+        dihedral = 180.0 - angle
+        if dihedral < threshold_degrees:
             sharp_edges += 1
-            severity_score = min(1.0, max(0.3, 1.0 - (angle / threshold_degrees)))
+            severity_score = min(1.0, max(0.3, 1.0 - (dihedral / threshold_degrees)))
             for face_index in face_indices:
                 per_face[face_index] = max(per_face.get(face_index, 0.0), severity_score)
 
@@ -676,27 +707,31 @@ def check_sharp_edges(shape: Any, threshold_degrees: float = 15.0) -> CheckResul
             {
                 "check": "SharpEdges",
                 "severity": "Minor",
-                "detail": f"Detected {sharp_edges} adjacent edge pairs with dihedral angle below {threshold_degrees:.1f} degrees.",
-                "suggestion": "Inspect sharp transitions and confirm they are intentional for meshing and stress concentration.",
+                "detail": f"Detected {sharp_edges} edges where faces meet at a dihedral angle below {threshold_degrees:.1f} degrees.",
+                "suggestion": "Inspect knife edges and thin wedges; blunt them or refine the mesh locally, since they force tiny elements and concentrate stress.",
             }
         )
 
     return _result(findings=findings, per_face=per_face)
 
 
-def _face_normal_for_check(face: Any) -> tuple[float, float, float] | None:
-    try:
-        from OCC.Core.GeomLProp import GeomLProp_SLProps
-    except ImportError:  # pragma: no cover
-        return None
+def _outward_normal_at_edge(face: Any, edge: Any) -> tuple[float, float, float] | None:
+    """Outward unit normal of ``face`` at the midpoint of ``edge`` (one of its edges)."""
+    from simready.occ_compat import (
+        BRepAdaptor_Curve2d,
+        BRepAdaptor_Surface as _Surface,
+        BRepLProp_SLProps,
+        TopAbs_REVERSED,
+    )
 
-    surface = BRepAdaptor_Surface(face, True)
-    umin, umax, vmin, vmax = uv_bounds(face)
-    props = GeomLProp_SLProps(surface.Surface().Surface(), (umin + umax) / 2.0, (vmin + vmax) / 2.0, 1, 1e-6)
+    curve = BRepAdaptor_Curve2d(edge, face)
+    uv = curve.Value(0.5 * (curve.FirstParameter() + curve.LastParameter()))
+    props = BRepLProp_SLProps(_Surface(face, True), uv.X(), uv.Y(), 1, 1e-6)
     if not props.IsNormalDefined():
         return None
     normal = props.Normal()
-    return (float(normal.X()), float(normal.Y()), float(normal.Z()))
+    sign = -1.0 if face.Orientation() == TopAbs_REVERSED else 1.0
+    return (sign * normal.X(), sign * normal.Y(), sign * normal.Z())
 
 
 def _angle_between_normals(a: tuple[float, float, float] | None, b: tuple[float, float, float] | None) -> float | None:

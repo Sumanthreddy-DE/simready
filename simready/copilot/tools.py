@@ -179,10 +179,12 @@ def _maybe_render_png(step_path: str, full_report: dict[str, Any]) -> Path | Non
     except ImportError:
         return None
     scores = full_report.get("combined_per_face_scores") or {}
+    rule_scores = full_report.get("per_face_scores") or {}
     return render_face_score_png(
         step_path=step_path,
         per_face_scores=scores,
         out_dir=RENDER_OUT_DIR,
+        rule_face_scores=rule_scores,
     )
 
 
