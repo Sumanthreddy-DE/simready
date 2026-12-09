@@ -182,7 +182,7 @@ def test_edge_to_face_indices_attaches_faces_to_every_edge():
 
 
 @pytest.mark.occ
-def test_small_features_scores_faces_next_to_short_edges(shim_check_names):
+def test_small_features_scores_faces_next_to_short_edges():
     from simready import occ_compat
     from simready.checks import check_small_features
 
@@ -234,7 +234,7 @@ def _box_with_one_fillet():
 
 
 @pytest.mark.occ
-def test_sharp_edges_flags_knife_edge(shim_check_names):
+def test_sharp_edges_flags_knife_edge():
     from simready.checks import check_sharp_edges
 
     result = check_sharp_edges(_wedge_5_7_degrees())
@@ -244,7 +244,7 @@ def test_sharp_edges_flags_knife_edge(shim_check_names):
 
 
 @pytest.mark.occ
-def test_sharp_edges_ignores_right_angles_and_tangent_fillets(shim_check_names):
+def test_sharp_edges_ignores_right_angles_and_tangent_fillets():
     from simready import occ_compat as occ
     from simready.checks import check_sharp_edges
 
@@ -254,7 +254,7 @@ def test_sharp_edges_ignores_right_angles_and_tangent_fillets(shim_check_names):
 
 
 @pytest.mark.occ
-def test_short_edges_scores_faces_and_counts_each_edge_once(shim_check_names):
+def test_short_edges_scores_faces_and_counts_each_edge_once():
     from simready import occ_compat as occ
     from simready.checks import check_short_edges
 
@@ -268,7 +268,7 @@ def test_short_edges_scores_faces_and_counts_each_edge_once(shim_check_names):
 
 
 @pytest.mark.occ
-def test_open_boundaries_scores_faces_on_open_edges(shim_check_names):
+def test_open_boundaries_scores_faces_on_open_edges():
     from simready.checks import check_open_boundaries
 
     shape = validate_step_file("tests/data/open_face.step").shape
@@ -279,7 +279,7 @@ def test_open_boundaries_scores_faces_on_open_edges(shim_check_names):
 
 
 @pytest.mark.occ
-def test_non_manifold_edges_scores_the_four_faces_on_the_shared_edge(shim_check_names):
+def test_non_manifold_edges_scores_the_four_faces_on_the_shared_edge():
     from simready import occ_compat as occ
     from simready.checks import check_non_manifold_edges
 

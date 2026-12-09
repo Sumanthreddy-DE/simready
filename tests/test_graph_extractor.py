@@ -130,9 +130,7 @@ def test_extract_brep_graph_multi_body_per_body_extraction():
 @pytest.mark.occ
 def test_uv_bounds_returns_nonzero_for_box_face():
     """Regression: uv_bounds compat shim must return real values, not (0,0,0,0)."""
-    from OCC.Core.TopAbs import TopAbs_FACE
-    from OCC.Core.TopExp import TopExp_Explorer
-    from OCC.Core.TopoDS import topods
+    from simready.occ_compat import TopAbs_FACE, TopExp_Explorer, topods
 
     validation = validate_step_file("tests/data/smoke_box.step")
     explorer = TopExp_Explorer(validation.shape, TopAbs_FACE)

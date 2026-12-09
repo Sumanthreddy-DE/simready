@@ -5,12 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-try:
-    from OCC.Core.TopAbs import TopAbs_SOLID
-    from OCC.Core.TopExp import TopExp_Explorer
-except ImportError:  # pragma: no cover
-    TopAbs_SOLID = None
-    TopExp_Explorer = None
+from simready.occ_compat import TopAbs_SOLID, TopExp_Explorer
 
 
 @dataclass

@@ -7,59 +7,24 @@ from typing import Any
 
 from simready.occ_utils import build_edge_face_map, edge_length
 
-try:
-    from OCC.Core.BOPAlgo import BOPAlgo_ArgumentAnalyzer
-except ImportError:  # pragma: no cover
-    BOPAlgo_ArgumentAnalyzer = None
-
-try:
-    from OCC.Core.BRepExtrema import BRepExtrema_DistShapeShape
-except ImportError:  # pragma: no cover
-    BRepExtrema_DistShapeShape = None
-
-try:
-    from OCC.Core.BRep import BRep_Tool
-except ImportError:  # pragma: no cover
-    BRep_Tool = None
-
-try:
-    from OCC.Core.BRepAdaptor import BRepAdaptor_Surface
-except ImportError:  # pragma: no cover
-    BRepAdaptor_Surface = None
-
-try:
-    from OCC.Core.GeomAbs import GeomAbs_BSplineSurface, GeomAbs_BezierSurface
-except ImportError:  # pragma: no cover
-    GeomAbs_BSplineSurface = None
-    GeomAbs_BezierSurface = None
-
-try:
-    from OCC.Core.ShapeAnalysis import ShapeAnalysis_Shell
-except ImportError:  # pragma: no cover
-    ShapeAnalysis_Shell = None
-
-try:
-    from OCC.Core.TopAbs import TopAbs_EDGE, TopAbs_FACE
-except ImportError:  # pragma: no cover
-    TopAbs_EDGE = None
-    TopAbs_FACE = None
-
-try:
-    from OCC.Core.TopExp import TopExp_Explorer
-except ImportError:  # pragma: no cover
-    TopExp_Explorer = None
-
-try:
-    from OCC.Core.TopoDS import topods
-except ImportError:  # pragma: no cover
-    topods = None
-
-try:
-    from OCC.Core.BRepGProp import brepgprop
-    from OCC.Core.GProp import GProp_GProps
-except ImportError:  # pragma: no cover
-    brepgprop = None
-    GProp_GProps = None
+from simready.occ_compat import (
+    BOPAlgo_ArgumentAnalyzer,
+    BRepExtrema_DistShapeShape,
+    BRep_Tool,
+    BRepAdaptor_Surface,
+    Bnd_Box,
+    GeomAbs_BSplineSurface,
+    GeomAbs_BezierSurface,
+    GProp_GProps,
+    ShapeAnalysis_Shell,
+    TopAbs_EDGE,
+    TopAbs_FACE,
+    TopAbs_SOLID,
+    TopExp_Explorer,
+    brepbndlib,
+    brepgprop,
+    topods,
+)
 
 
 SHORT_EDGE_RATIO = 0.005
@@ -499,14 +464,7 @@ def check_duplicate_body_heuristic(shape: Any, geometry_summary: Any) -> CheckRe
     if geometry_summary.solid_count <= 1:
         return _result()
 
-    try:
-        from OCC.Core.Bnd import Bnd_Box
-        from OCC.Core.BRepBndLib import brepbndlib
-        from OCC.Core.TopAbs import TopAbs_SOLID
-    except ImportError:  # pragma: no cover
-        return _result()
-
-    if TopExp_Explorer is None:
+    if Bnd_Box is None or brepbndlib is None or TopAbs_SOLID is None or TopExp_Explorer is None:
         return _result()
 
     signatures: list[tuple[float, float, float, float, float, float]] = []
@@ -545,14 +503,7 @@ def check_thin_solid(shape: Any, geometry_summary: Any) -> CheckResult:
     if geometry_summary.solid_count <= 0:
         return _result()
 
-    try:
-        from OCC.Core.Bnd import Bnd_Box
-        from OCC.Core.BRepBndLib import brepbndlib
-        from OCC.Core.TopAbs import TopAbs_SOLID
-    except ImportError:  # pragma: no cover
-        return _result()
-
-    if TopExp_Explorer is None:
+    if Bnd_Box is None or brepbndlib is None or TopAbs_SOLID is None or TopExp_Explorer is None:
         return _result()
 
     sliver_count = 0
@@ -607,10 +558,7 @@ def check_duplicate_face_heuristic(shape: Any, geometry_summary: Any) -> CheckRe
         return _result()
 
     signatures: dict[tuple[float, float, float, float, float, float], list[int]] = {}
-    try:
-        from OCC.Core.Bnd import Bnd_Box
-        from OCC.Core.BRepBndLib import brepbndlib
-    except ImportError:  # pragma: no cover
+    if Bnd_Box is None or brepbndlib is None:
         return _result()
 
     for record in _iter_faces(shape):

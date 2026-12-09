@@ -6,55 +6,30 @@ from dataclasses import dataclass, field
 from math import acos, sqrt
 from typing import Any
 
-try:
-    from OCC.Core.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
-except ImportError:  # pragma: no cover
-    BRepAdaptor_Curve = None
-    BRepAdaptor_Surface = None
-
-try:
-    from OCC.Core.BRepGProp import brepgprop
-    from OCC.Core.GProp import GProp_GProps
-except ImportError:  # pragma: no cover
-    brepgprop = None
-    GProp_GProps = None
-
-
-try:
-    from OCC.Core.GeomLProp import GeomLProp_SLProps
-except ImportError:  # pragma: no cover
-    GeomLProp_SLProps = None
-
-try:
-    from OCC.Core.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_FORWARD, TopAbs_REVERSED, TopAbs_WIRE
-except ImportError:  # pragma: no cover
-    TopAbs_EDGE = TopAbs_FACE = TopAbs_FORWARD = TopAbs_REVERSED = TopAbs_WIRE = None
-
-try:
-    from OCC.Core.TopExp import TopExp_Explorer
-except ImportError:  # pragma: no cover
-    TopExp_Explorer = None
-
-try:
-    from OCC.Core.TopoDS import topods
-except ImportError:  # pragma: no cover
-    topods = None
-
-try:
-    from OCC.Extend.TopologyUtils import TopologyExplorer, WireExplorer
-except ImportError:  # pragma: no cover
-    TopologyExplorer = None
-    WireExplorer = None
-
-try:
-    from OCC.Core.GeomAbs import GeomAbs_BSplineSurface, GeomAbs_Cone, GeomAbs_Cylinder, GeomAbs_Plane, GeomAbs_Sphere, GeomAbs_Torus
-except ImportError:  # pragma: no cover
-    GeomAbs_BSplineSurface = GeomAbs_Cone = GeomAbs_Cylinder = GeomAbs_Plane = GeomAbs_Sphere = GeomAbs_Torus = None
-
-try:
-    from OCC.Core.TopTools import TopTools_IndexedMapOfShape
-except ImportError:  # pragma: no cover
-    TopTools_IndexedMapOfShape = None
+from simready.occ_compat import (
+    BRepAdaptor_Curve,
+    BRepAdaptor_Surface,
+    GeomAbs_BSplineSurface,
+    GeomAbs_Cone,
+    GeomAbs_Cylinder,
+    GeomAbs_Plane,
+    GeomAbs_Sphere,
+    GeomAbs_Torus,
+    GeomLProp_SLProps,
+    GProp_GProps,
+    TopAbs_EDGE,
+    TopAbs_FACE,
+    TopAbs_FORWARD,
+    TopAbs_REVERSED,
+    TopAbs_WIRE,
+    TopExp_Explorer,
+    TopTools_IndexedMapOfShape,
+    TopTools_ListIteratorOfListOfShape,
+    TopologyExplorer,
+    WireExplorer,
+    brepgprop,
+    topods,
+)
 
 from simready.occ_utils import build_edge_face_map, count_topology, edge_length, iter_faces, uv_bounds
 
@@ -326,9 +301,7 @@ def _attached_faces_by_edge(
     if edge_face_map is None:
         return _attached_faces_by_edge_via_topology_explorer(edges, faces, shape, face_map)
 
-    try:
-        from OCC.Core.TopTools import TopTools_ListIteratorOfListOfShape
-    except ImportError:  # pragma: no cover
+    if TopTools_ListIteratorOfListOfShape is None:
         return _attached_faces_by_edge_via_topology_explorer(edges, faces, shape, face_map)
 
     attached: dict[int, list[int]] = {}

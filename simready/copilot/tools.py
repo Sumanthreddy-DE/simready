@@ -195,10 +195,11 @@ def _maybe_heal_step(step_path: str, stem: str) -> Path | None:
     Healed files land in data/healed_steps/<stem>_healed_<ts>.step.
     """
     try:
-        from OCC.Core.STEPControl import STEPControl_Reader
-        from OCC.Core.IFSelect import IFSelect_RetDone
+        from simready.occ_compat import STEPControl_Reader, IFSelect_RetDone
         from simready.healer import heal_shape
     except ImportError:
+        return None
+    if STEPControl_Reader is None or IFSelect_RetDone is None:
         return None
     try:
         reader = STEPControl_Reader()
