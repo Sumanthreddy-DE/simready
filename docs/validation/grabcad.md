@@ -6,6 +6,8 @@
 
 **Pipeline:** post-merge `66e5123` + self-intersection guard; numbers refreshed against the 3-head retrain (`a29e150`). BRepSAGE checkpoint (`weights/brepnet.pt`) now trained on 1100 graphs (500 parametric + 600 degraded-synth) with refinement + complexity + non-circular defect heads. Heuristic backend used when `weights/brepnet.pt` is absent.
 
+> **Note 2026-12-09 (branch `fix/face-render-all-green`):** the edge counts in the findings below predate the edge-attribution fix. Before that fix, `SmallFeatures`, `ShortEdges` and `DegenerateEdges` counted each shared edge once per face (twice on a closed solid), and the edge-based checks attributed no per-face scores (the edge-to-face lookup was always empty). Expect about half the quoted short-edge and zero-length-edge counts on a re-run, and a `ShortEdges` finding may drop from Major to Minor (the Major cut is 8 edges). Not re-run: the GrabCAD files are not on the VPS.
+
 **Inputs (placed in `tests/data/grabcad/`):**
 - `bracket_simple.STEP` — 198 KB
 - `housing_moderate.stp` — 202 KB

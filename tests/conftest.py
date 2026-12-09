@@ -21,6 +21,23 @@ except ImportError:  # pragma: no cover
 
 
 @pytest.fixture
+def shim_check_names(monkeypatch):
+    """Point simready.checks' OCC names at the occ_compat shim.
+
+    checks.py imports ``OCC.Core`` directly, so under an OCP-only env these
+    names are None and those checks are inert. Under pythonocc the shim returns
+    the same objects, so this is a no-op there.
+    """
+    import simready.checks as checks_module
+    from simready import occ_compat
+
+    if not occ_compat.OCC_AVAILABLE:
+        pytest.skip("OCC unavailable")
+    for name in ("brepgprop", "GProp_GProps", "BRepAdaptor_Surface", "TopExp_Explorer", "TopAbs_EDGE", "TopAbs_FACE", "topods"):
+        monkeypatch.setattr(checks_module, name, getattr(occ_compat, name))
+
+
+@pytest.fixture
 def missing_step_file() -> str:
     return "/nonexistent/path/missing.step"
 

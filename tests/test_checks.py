@@ -166,47 +166,102 @@ def test_summarize_findings_counts_by_severity():
 SMALL_HOLE_STEP = "tests/data/small_feature_hole.step"
 
 
-def _shim_check_names(monkeypatch):
-    """Point the checks module's OCC names at the occ_compat shim.
-
-    checks.py imports ``OCC.Core`` directly, so under an OCP-only env these
-    names are None and the checks are inert. Under pythonocc the shim returns
-    the same objects, so this is a no-op there.
-    """
-    import simready.checks as checks_module
-    from simready import occ_compat
-
-    for name in ("brepgprop", "GProp_GProps", "BRepAdaptor_Surface", "TopExp_Explorer", "TopAbs_EDGE", "TopAbs_FACE", "topods"):
-        monkeypatch.setattr(checks_module, name, getattr(occ_compat, name))
-
-
 @pytest.mark.occ
-def test_faces_by_edge_map_index_attaches_faces_to_every_edge():
+def test_edge_to_face_indices_attaches_faces_to_every_edge():
     from simready import occ_compat
-    from simready.checks import _faces_by_edge_map_index
+    from simready.checks import _edge_to_face_indices
     from simready.occ_utils import build_edge_face_map
 
     if not occ_compat.OCC_AVAILABLE:
         pytest.skip("OCC unavailable")
     shape = validate_step_file(SMALL_HOLE_STEP).shape
     edge_face_map = build_edge_face_map(shape)
-    mapping = _faces_by_edge_map_index(shape, edge_face_map)
+    mapping = _edge_to_face_indices(shape)
     assert sorted(mapping) == list(range(1, edge_face_map.Size() + 1))
-    assert mapping, "edge map is empty"
     assert all(mapping.values()), f"edges with no attached face: {[k for k, v in mapping.items() if not v]}"
 
 
 @pytest.mark.occ
-def test_small_features_scores_faces_next_to_short_edges(monkeypatch):
+def test_small_features_scores_faces_next_to_short_edges(shim_check_names):
     from simready import occ_compat
     from simready.checks import check_small_features
 
     if not occ_compat.OCC_AVAILABLE:
         pytest.skip("OCC unavailable")
-    _shim_check_names(monkeypatch)
     shape = validate_step_file(SMALL_HOLE_STEP).shape
     result = check_small_features(shape, parse_geometry(shape))
     assert [f["check"] for f in result.findings] == ["SmallFeatures"]
     # The short edges are the two hole circles: they bound the top face, the
     # bottom face and the hole wall.
     assert set(result.per_face) == {2, 4, 6}
+
+    # Each hole circle is one edge, counted once (the face walk visits it twice).
+    assert "0 small faces and 2 short local edges" in result.findings[0]["detail"]
+
+
+# --- test shapes built in memory, under whichever binding is installed ---
+
+
+def _occ_module(name):
+    import importlib
+
+    from simready import occ_compat
+
+    if not occ_compat.OCC_AVAILABLE:
+        pytest.skip("OCC unavailable")
+    prefix = "OCP" if occ_compat.BACKEND == "ocp" else "OCC.Core"
+    return importlib.import_module(f"{prefix}.{name}")
+
+
+def _wedge_5_7_degrees():
+    """Triangular prism: (0,0), (10,0), (0,100) in XY, 10 deep in Z.
+
+    The apex edge at (0, 100) has a 5.7 degree interior angle; the other two
+    are 90 and 84.3 degrees.
+    """
+    return _occ_module("BRepPrimAPI").BRepPrimAPI_MakeWedge(10.0, 100.0, 10.0, 0.0).Shape()
+
+
+def _box_with_one_fillet():
+    """20 mm cube with one edge filleted (r = 3): the fillet is tangent to both planes."""
+    from simready import occ_compat as occ
+
+    box = occ.BRepPrimAPI_MakeBox(20.0, 20.0, 20.0).Shape()
+    fillet = _occ_module("BRepFilletAPI").BRepFilletAPI_MakeFillet(box)
+    explorer = occ.TopExp_Explorer(box, occ.TopAbs_EDGE)
+    fillet.Add(3.0, occ.topods.Edge(explorer.Current()))
+    return fillet.Shape()
+
+
+@pytest.mark.occ
+def test_sharp_edges_flags_knife_edge(shim_check_names):
+    from simready.checks import check_sharp_edges
+
+    result = check_sharp_edges(_wedge_5_7_degrees())
+    assert [f["check"] for f in result.findings] == ["SharpEdges"]
+    assert "Detected 1 " in result.findings[0]["detail"]
+    assert len(result.per_face) == 2
+
+
+@pytest.mark.occ
+def test_sharp_edges_ignores_right_angles_and_tangent_fillets(shim_check_names):
+    from simready import occ_compat as occ
+    from simready.checks import check_sharp_edges
+
+    assert check_sharp_edges(occ.BRepPrimAPI_MakeBox(20.0, 20.0, 20.0).Shape()).findings == []
+    assert check_sharp_edges(_box_with_one_fillet()).findings == []
+    assert check_sharp_edges(validate_step_file(SMALL_HOLE_STEP).shape).findings == []
+
+
+@pytest.mark.occ
+def test_short_edges_scores_faces_and_counts_each_edge_once(shim_check_names):
+    from simready import occ_compat as occ
+    from simready.checks import check_short_edges
+
+    # 100 x 10 x 0.3 plate: the threshold is 0.5, so only the four 0.3 mm
+    # vertical edges are short; they bound the four side faces.
+    shape = occ.BRepPrimAPI_MakeBox(100.0, 10.0, 0.3).Shape()
+    result = check_short_edges(shape, parse_geometry(shape))
+    assert [(f["check"], f["severity"]) for f in result.findings] == [("ShortEdges", "Minor")]
+    assert result.findings[0]["detail"].startswith("Detected 4 edges")
+    assert len(result.per_face) == 4

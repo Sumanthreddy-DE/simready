@@ -11,11 +11,13 @@ from types import SimpleNamespace
 _MODULE_NAMES = {
     "Bnd": ("Bnd_Box",),
     "BRep": ("BRep_Builder",),
-    "BRepAdaptor": ("BRepAdaptor_Curve", "BRepAdaptor_Surface"),
+    "BRepAdaptor": ("BRepAdaptor_Curve", "BRepAdaptor_Curve2d", "BRepAdaptor_Surface"),
     "BRepAlgoAPI": ("BRepAlgoAPI_Cut", "BRepAlgoAPI_Fuse"),
     "BRepCheck": ("BRepCheck_Analyzer",),
     "BRepClass3d": ("BRepClass3d_SolidClassifier",),
     "BRepGProp": ("BRepGProp_Face",),
+    "BRepLProp": ("BRepLProp_SLProps",),
+    "BRepMesh": ("BRepMesh_IncrementalMesh",),
     "BRepPrimAPI": ("BRepPrimAPI_MakeBox", "BRepPrimAPI_MakeCylinder"),
     "GCPnts": ("GCPnts_AbscissaPoint",),
     "GeomAbs": ("GeomAbs_Cylinder",),
@@ -23,14 +25,17 @@ _MODULE_NAMES = {
     "IFSelect": ("IFSelect_RetDone",),
     "ShapeAnalysis": ("ShapeAnalysis_FreeBounds",),
     "STEPControl": ("STEPControl_AsIs", "STEPControl_Reader", "STEPControl_Writer"),
-    "TopAbs": ("TopAbs_EDGE", "TopAbs_FACE", "TopAbs_SOLID", "TopAbs_OUT"),
+    "TopAbs": ("TopAbs_EDGE", "TopAbs_FACE", "TopAbs_SOLID", "TopAbs_OUT", "TopAbs_REVERSED"),
+    "TopLoc": ("TopLoc_Location",),
     "TopExp": ("TopExp_Explorer",),
     "TopoDS": ("TopoDS_Shell",),
     "TopTools": ("TopTools_IndexedDataMapOfShapeListOfShape",),
     "gp": ("gp_Ax2", "gp_Dir", "gp_Pnt", "gp_Vec"),
 }
 _ADAPTER_NAMES = ("brepbndlib", "brepgprop", "breptools", "topexp", "topods")
-__all__ = [name for names in _MODULE_NAMES.values() for name in names] + list(_ADAPTER_NAMES) + ["breptools_UVBounds"]
+# BRep_Tool keeps its class name; under OCP its statics are adapted (``_s``).
+_BREP_TOOL_METHODS = ("Degenerated", "Triangulation")
+__all__ = [name for names in _MODULE_NAMES.values() for name in names] + list(_ADAPTER_NAMES) + ["breptools_UVBounds", "BRep_Tool"]
 
 
 def _load(prefix):
@@ -55,6 +60,7 @@ def _pythonocc():
     names["breptools_UVBounds"] = getattr(
         import_module("OCC.Core.BRepTools"), "breptools_UVBounds", None
     )
+    names["BRep_Tool"] = import_module("OCC.Core.BRep").BRep_Tool
     return names
 
 
@@ -74,6 +80,8 @@ def _ocp():
     source = names["GCPnts_AbscissaPoint"]
     names["GCPnts_AbscissaPoint"] = SimpleNamespace(Length=source.Length_s)
     names["breptools_UVBounds"] = names["breptools"].UVBounds
+    source = import_module("OCP.BRep").BRep_Tool
+    names["BRep_Tool"] = SimpleNamespace(**{m: getattr(source, m + "_s") for m in _BREP_TOOL_METHODS})
     return names
 
 
