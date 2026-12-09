@@ -174,7 +174,10 @@ def test_shape_list_iterator_visits_attached_faces():
     shape = occ.BRepPrimAPI_MakeBox(2.0, 3.0, 4.0).Shape()
     mapping = occ.TopTools_IndexedDataMapOfShapeListOfShape()
     occ.topexp.MapShapesAndAncestors(shape, occ.TopAbs_EDGE, occ.TopAbs_FACE, mapping)
-    iterator = occ.TopTools_ListIteratorOfListOfShape(mapping.FindFromIndex(1))
+    # Keep the list in a name: under pythonocc a temporary list is freed while
+    # the iterator still points into it (segfault in CI, 2026-12-09).
+    face_list = mapping.FindFromIndex(1)
+    iterator = occ.TopTools_ListIteratorOfListOfShape(face_list)
     faces = []
     while iterator.More():
         faces.append(iterator.Value())
