@@ -51,6 +51,32 @@ def color_for_score(score: float) -> tuple[float, float, float, float]:
     return _GREEN
 
 
+def color_for_face(combined: float, rule: float) -> tuple[float, float, float, float]:
+    """Colour one face from its fused score, never green when a rule check flagged it.
+
+    The fused score blends rule and ML scores, so a face flagged by a Minor
+    check (rule score ~0.33) next to a low ML score lands under the 0.4 amber
+    cut and would read as clean. The UI caption says "green=clean", so any
+    face with a rule score above zero is drawn at least amber.
+    """
+    color = color_for_score(combined)
+    if rule > 0.0 and color == _GREEN:
+        return _AMBER
+    return color
+
+
+def _lookup(scores: dict[Any, float], face_index: int) -> float:
+    return float(scores.get(face_index, scores.get(str(face_index), 0.0)))
+
+
+def _face_colour(
+    face_index: int,
+    per_face_scores: dict[Any, float],
+    rule_face_scores: dict[Any, float],
+) -> tuple[float, float, float, float]:
+    return color_for_face(_lookup(per_face_scores, face_index), _lookup(rule_face_scores, face_index))
+
+
 def _read_step(path: str) -> Any | None:
     if not _OCC_OK:
         return None
@@ -70,7 +96,9 @@ def _bbox_diagonal(shape: Any) -> float:
 
 
 def _extract_triangles(
-    shape: Any, per_face_scores: dict[Any, float]
+    shape: Any,
+    per_face_scores: dict[Any, float],
+    rule_face_scores: dict[Any, float] | None = None,
 ) -> tuple[list[list[tuple[float, float, float]]], list[tuple[float, float, float, float]]]:
     """Return (tris, facecolors) lists in parallel order for Poly3DCollection."""
     diag = _bbox_diagonal(shape) or 1.0
@@ -97,10 +125,7 @@ def _extract_triangles(
             pnt = tri.Node(j).Transformed(trsf)
             nodes.append((pnt.X(), pnt.Y(), pnt.Z()))
 
-        score = float(
-            per_face_scores.get(face_index, per_face_scores.get(str(face_index), 0.0))
-        )
-        color = color_for_score(score)
+        color = _face_colour(face_index, per_face_scores, rule_face_scores or {})
 
         for k in range(1, tri.NbTriangles() + 1):
             n1, n2, n3 = tri.Triangle(k).Get()
@@ -200,10 +225,14 @@ def render_face_score_png(
     per_face_scores: dict[Any, float] | None,
     out_dir: Path,
     *,
+    rule_face_scores: dict[Any, float] | None = None,
     width: int = 800,
     height: int = 600,
 ) -> Path | None:
     """Render `step_path` as a 3D PNG colored per-face by combined score.
+
+    ``rule_face_scores`` (the report's rule-only ``per_face_scores``) marks
+    faces a check flagged; those never render green (see ``color_for_face``).
 
     Returns the PNG path on success, ``None`` if OCC / matplotlib missing or
     the geometry produces no tessellation. All failures are logged and
@@ -215,7 +244,7 @@ def render_face_score_png(
         shape = _read_step(step_path)
         if shape is None:
             return None
-        tris, colors = _extract_triangles(shape, per_face_scores or {})
+        tris, colors = _extract_triangles(shape, per_face_scores or {}, rule_face_scores or {})
         if not tris:
             return None
         stem = Path(step_path).stem

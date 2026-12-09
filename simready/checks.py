@@ -170,6 +170,36 @@ def _edge_to_face_indices(shape: Any) -> dict[int, list[int]]:
     return mapping
 
 
+def _faces_by_edge_map_index(shape: Any, edge_face_map: Any) -> dict[int, list[int]]:
+    """Map each ``edge_face_map`` index (1-based) to the 0-based indices of its faces.
+
+    Built by walking each face's edges and asking the map for the edge's index
+    (``FindIndex`` matches by shape identity, ignoring orientation), so it works
+    under both pythonocc and OCP. Callers holding an edge from a
+    ``TopExp_Explorer`` walk look it up with ``edge_face_map.FindIndex(edge)``.
+
+    ``_edge_to_face_indices`` above is meant to give the same mapping but always
+    returns empty lists: it matches faces by Python ``id()`` of fresh wrapper
+    objects. It is left as is because fixing it would switch on
+    ``check_sharp_edges``, which has never fired; that is a separate decision.
+    """
+    from simready.occ_compat import TopAbs_EDGE as _EDGE, TopExp_Explorer as _Explorer
+
+    if edge_face_map is None or _Explorer is None:
+        return {}
+    mapping: dict[int, list[int]] = {}
+    for record in _iter_faces(shape):
+        explorer = _Explorer(record.face, _EDGE)
+        while explorer.More():
+            map_index = edge_face_map.FindIndex(explorer.Current())
+            if map_index:
+                faces = mapping.setdefault(map_index, [])
+                if record.index not in faces:
+                    faces.append(record.index)
+            explorer.Next()
+    return mapping
+
+
 def _cylindrical_face_radii(shape: Any) -> dict[int, float]:
     if BRepAdaptor_Surface is None:
         return {}
@@ -423,13 +453,14 @@ def check_small_features(shape: Any, geometry_summary: Any) -> CheckResult:
             per_face[record.index] = max(per_face.get(record.index, 0.0), min(1.0, max(0.1, 1.0 - (area / face_threshold))))
 
     edge_face_map = build_edge_face_map(shape)
-    attached_faces = _edge_to_face_indices(shape) if edge_face_map is not None else {}
-    for edge_index, edge in enumerate(_iter_edges(shape), start=1):
+    attached_faces = _faces_by_edge_map_index(shape, edge_face_map)
+    for edge in _iter_edges(shape):
         length = edge_length(edge)
         if DEGENERATE_EDGE_TOLERANCE < length < edge_threshold:
             small_edges += 1
             edge_score = min(1.0, max(0.1, 1.0 - (length / edge_threshold)))
-            for face_index in attached_faces.get(edge_index, []):
+            map_index = edge_face_map.FindIndex(edge) if edge_face_map is not None else 0
+            for face_index in attached_faces.get(map_index, []):
                 per_face[face_index] = max(per_face.get(face_index, 0.0), edge_score)
 
     if not small_faces and not small_edges:

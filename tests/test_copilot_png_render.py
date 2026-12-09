@@ -142,3 +142,61 @@ def test_analyze_geometry_render_missing_silently(monkeypatch, tmp_path: Path) -
     )
     result = tools.analyze_geometry(str(step))
     assert "image_path" not in result
+
+
+# --- site item simready-face-render-all-green ---
+# A face flagged by a rule check must not render green: the UI caption reads
+# "green=clean, amber=warn, red=critical". On small_feature_hole.step the
+# flagged hole face fused to ~0.32 (rule 0.333, ML ~0.3), under the 0.4 amber cut.
+
+
+def test_color_for_face_flagged_face_is_never_green() -> None:
+    assert png_render.color_for_face(0.32, 0.333) == png_render._AMBER
+    assert png_render.color_for_face(0.0, 0.1) == png_render._AMBER
+
+
+def test_color_for_face_keeps_combined_colour_otherwise() -> None:
+    assert png_render.color_for_face(0.32, 0.0) == png_render._GREEN
+    assert png_render.color_for_face(0.5, 0.0) == png_render._AMBER
+    assert png_render.color_for_face(0.8, 0.3) == png_render._RED
+
+
+def test_extract_colours_use_rule_scores_for_flagged_faces() -> None:
+    """Pure check of the per-face colour lookup used by ``_extract_triangles``."""
+    combined = {0: 0.18, 6: 0.32}
+    rule = {6: 0.333}
+    assert png_render._face_colour(0, combined, rule) == png_render._GREEN
+    assert png_render._face_colour(6, combined, rule) == png_render._AMBER
+    # String keys (JSON round-trip) resolve too.
+    assert png_render._face_colour(6, {"6": 0.32}, {"6": 0.333}) == png_render._AMBER
+
+
+def test_analyze_geometry_passes_rule_scores_to_renderer(monkeypatch, tmp_path: Path) -> None:
+    step = tmp_path / "fake.step"
+    step.write_text("dummy")
+    fake_png = tmp_path / "fake.png"
+    fake_png.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 64)
+    seen: dict = {}
+
+    def _fake_analyze(path: str, timeout: int = 120) -> dict:
+        return {
+            "status": "ReviewRecommended",
+            "score": {"overall": 84.3, "label": "ReviewRecommended"},
+            "geometry": {"face_count": 7, "edge_count": 30, "solid_count": 1},
+            "findings": [
+                {"check": "SmallFeatures", "severity": "Minor"},
+                {"check": "SmallFilletsOrHoles", "severity": "Minor"},
+            ],
+            "per_face_scores": {6: 0.333},
+            "combined_per_face_scores": {i: 0.18 for i in range(6)} | {6: 0.32},
+            "ml": {"available": True},
+        }
+
+    def _fake_render(step_path, per_face_scores, out_dir, **kwargs):
+        seen.update(kwargs)
+        return fake_png
+
+    monkeypatch.setattr(tools, "analyze_file_safe", _fake_analyze)
+    monkeypatch.setattr("simready.copilot.png_render.render_face_score_png", _fake_render)
+    tools.analyze_geometry(str(step), heal_step=False)
+    assert seen.get("rule_face_scores") == {6: 0.333}

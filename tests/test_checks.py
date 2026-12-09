@@ -157,3 +157,56 @@ def test_summarize_findings_counts_by_severity():
     assert summary["by_severity"]["Major"] == 1
     assert summary["by_severity"]["Minor"] == 2
     assert summary["major_checks"] == ["A"]
+
+
+# --- face attribution for small_feature_hole.step (site item simready-face-render-all-green) ---
+# The part is a 40 x 40 x 20 block with an r = 0.8 through hole. Face 2 (z = 20)
+# and face 4 (z = 0) carry the hole's two circular edges; face 6 is the hole wall.
+
+SMALL_HOLE_STEP = "tests/data/small_feature_hole.step"
+
+
+def _shim_check_names(monkeypatch):
+    """Point the checks module's OCC names at the occ_compat shim.
+
+    checks.py imports ``OCC.Core`` directly, so under an OCP-only env these
+    names are None and the checks are inert. Under pythonocc the shim returns
+    the same objects, so this is a no-op there.
+    """
+    import simready.checks as checks_module
+    from simready import occ_compat
+
+    for name in ("brepgprop", "GProp_GProps", "BRepAdaptor_Surface", "TopExp_Explorer", "TopAbs_EDGE", "TopAbs_FACE", "topods"):
+        monkeypatch.setattr(checks_module, name, getattr(occ_compat, name))
+
+
+@pytest.mark.occ
+def test_faces_by_edge_map_index_attaches_faces_to_every_edge():
+    from simready import occ_compat
+    from simready.checks import _faces_by_edge_map_index
+    from simready.occ_utils import build_edge_face_map
+
+    if not occ_compat.OCC_AVAILABLE:
+        pytest.skip("OCC unavailable")
+    shape = validate_step_file(SMALL_HOLE_STEP).shape
+    edge_face_map = build_edge_face_map(shape)
+    mapping = _faces_by_edge_map_index(shape, edge_face_map)
+    assert sorted(mapping) == list(range(1, edge_face_map.Size() + 1))
+    assert mapping, "edge map is empty"
+    assert all(mapping.values()), f"edges with no attached face: {[k for k, v in mapping.items() if not v]}"
+
+
+@pytest.mark.occ
+def test_small_features_scores_faces_next_to_short_edges(monkeypatch):
+    from simready import occ_compat
+    from simready.checks import check_small_features
+
+    if not occ_compat.OCC_AVAILABLE:
+        pytest.skip("OCC unavailable")
+    _shim_check_names(monkeypatch)
+    shape = validate_step_file(SMALL_HOLE_STEP).shape
+    result = check_small_features(shape, parse_geometry(shape))
+    assert [f["check"] for f in result.findings] == ["SmallFeatures"]
+    # The short edges are the two hole circles: they bound the top face, the
+    # bottom face and the hole wall.
+    assert set(result.per_face) == {2, 4, 6}
