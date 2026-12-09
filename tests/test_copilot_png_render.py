@@ -242,7 +242,7 @@ def test_save_png_no_marker_for_green_or_large_faces(tmp_path: Path) -> None:
 
 
 @pytest.mark.occ
-def test_render_small_feature_hole_is_not_all_green(shim_check_names, tmp_path: Path) -> None:
+def test_render_small_feature_hole_is_not_all_green(tmp_path: Path) -> None:
     """End to end for the site item: checks -> fusion -> PNG pixels.
 
     ML is fixed at 0.285 per face, which reproduces the 2026-11-14 screenshot

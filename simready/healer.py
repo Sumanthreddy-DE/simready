@@ -6,17 +6,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-try:
-    from OCC.Core.BRepCheck import BRepCheck_Analyzer
-    from OCC.Core.IFSelect import IFSelect_RetDone
-    from OCC.Core.STEPControl import STEPControl_AsIs, STEPControl_Writer
-    from OCC.Core.ShapeFix import ShapeFix_Shape
-except ImportError:  # pragma: no cover
-    BRepCheck_Analyzer = None
-    IFSelect_RetDone = None
-    STEPControl_AsIs = None
-    STEPControl_Writer = None
-    ShapeFix_Shape = None
+from simready.occ_compat import (
+    BRepCheck_Analyzer,
+    IFSelect_RetDone,
+    STEPControl_AsIs,
+    STEPControl_Writer,
+    ShapeFix_Shape,
+)
 
 
 @dataclass

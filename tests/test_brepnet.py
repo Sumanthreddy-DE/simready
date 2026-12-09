@@ -48,7 +48,7 @@ def test_brepnet_fallback_handles_empty_graph(monkeypatch):
 def test_brepsage_backend_engages_when_checkpoint_exists(tmp_path):
     """When a usable BRepSAGE checkpoint is present, run_brepnet_inference
     must load it instead of falling back to the heuristic."""
-    import torch
+    torch = pytest.importorskip("torch")
     from simready.ml.model import BRepSAGE, ModelConfig
 
     config = ModelConfig(hidden_dim=8, num_layers=1)
