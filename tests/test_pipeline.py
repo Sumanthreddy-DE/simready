@@ -144,15 +144,26 @@ def test_thin_walls_spreads_per_face_across_all_faces():
     into per_face, colliding with the real face index 0. It should now
     spread uniformly across every face of the body.
     """
+    from simready.checks import check_thin_walls
+    from simready.parser import parse_geometry
+    from simready.validator import validate_step_file
+
     report = analyze_file("tests/data/thin_plate.step")
     face_count = report["geometry"]["face_count"]
     per_face = report["per_face_scores"]
     assert "ThinWalls" in {f["check"] for f in report["findings"]}
     assert len(per_face) == face_count
     assert set(per_face.keys()) == set(range(face_count))
-    values = list(per_face.values())
-    assert all(0.0 < v <= 1.0 for v in values)
-    assert max(values) - min(values) < 1e-6  # uniform spread
+    assert all(0.0 < v <= 1.0 for v in per_face.values())
+
+    # The spread is uniform within ThinWalls itself. The merged report is not
+    # uniform since 2026-12-09: edge-based checks (SmallFeatures on the
+    # plate's short edges) now attribute their own, higher scores to faces.
+    shape = validate_step_file("tests/data/thin_plate.step").shape
+    thin = check_thin_walls(shape, parse_geometry(shape)).per_face
+    assert set(thin) == set(range(face_count))
+    assert max(thin.values()) - min(thin.values()) < 1e-6
+    assert all(per_face[i] >= thin[i] - 1e-9 for i in thin)
 
 
 @pytest.mark.occ
