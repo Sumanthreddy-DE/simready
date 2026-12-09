@@ -2,6 +2,7 @@
 
 import pytest
 import importlib
+from types import SimpleNamespace
 
 from simready import occ_compat as occ
 from simready.occ_utils import edge_length, iter_faces, shape_bounding_box
@@ -13,13 +14,61 @@ def test_backend():
     assert occ.BACKEND in {"pythonocc", "ocp"}
 
 
+def test_available_binding_has_backend():
+    if occ.OCC_AVAILABLE:
+        assert occ.BACKEND is not None
+
+
+@pytest.mark.parametrize("missing", ["iterator", "topology"])
+def test_pythonocc_loader_keeps_backend_without_optional_helpers(monkeypatch, missing):
+    """A missing optional helper must not discard the usable core binding."""
+    modules = {}
+    for module, names in occ._MODULE_NAMES.items():
+        modules[f"OCC.Core.{module}"] = SimpleNamespace(
+            **{name: object() for name in names}
+        )
+    for module, name in zip(
+        ("BRepBndLib", "BRepGProp", "BRepTools", "TopExp", "TopoDS"),
+        occ._ADAPTER_NAMES,
+    ):
+        source = modules.setdefault(f"OCC.Core.{module}", SimpleNamespace())
+        setattr(source, name, object())
+    modules["OCC.Core.BRep"].BRep_Tool = object()
+    modules["OCC.Core.TopTools"].TopTools_ListIteratorOfListOfShape = object()
+    modules["OCC.Extend.TopologyUtils"] = SimpleNamespace(
+        TopologyExplorer=object(), WireExplorer=object()
+    )
+    if missing == "iterator":
+        del modules["OCC.Core.TopTools"].TopTools_ListIteratorOfListOfShape
+    else:
+        del modules["OCC.Extend.TopologyUtils"]
+
+    def pythonocc_import(name):
+        if name not in modules:
+            raise ImportError(name)
+        return modules[name]
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(importlib, "import_module", pythonocc_import)
+            importlib.reload(occ)
+            assert occ.BACKEND == "pythonocc"
+            assert occ.OCC_AVAILABLE
+            assert occ.Bnd_Box is modules["OCC.Core.Bnd"].Bnd_Box
+            if missing == "iterator":
+                assert occ.TopTools_ListIteratorOfListOfShape is None
+            else:
+                assert occ.TopologyExplorer is None and occ.WireExplorer is None
+    finally:
+        importlib.reload(occ)
+
+
 @pytest.mark.parametrize("name", [
     "BOPAlgo_ArgumentAnalyzer", "BRepExtrema_DistShapeShape", "ShapeAnalysis_Shell",
     "ShapeFix_Shape", "GeomLProp_SLProps", "GeomAbs_Plane", "GeomAbs_Cone",
     "GeomAbs_Sphere", "GeomAbs_Torus", "GeomAbs_BSplineSurface",
     "GeomAbs_BezierSurface", "TopAbs_FORWARD", "TopAbs_WIRE",
-    "TopTools_IndexedMapOfShape", "TopTools_ListIteratorOfListOfShape",
-    "TopologyExplorer", "WireExplorer",
+    "TopTools_IndexedMapOfShape",
 ])
 def test_analysis_names_available(name):
     assert getattr(occ, name, None) is not None
@@ -74,9 +123,16 @@ def test_pythonocc_exports_preserve_identity():
     ):
         assert getattr(occ, name) is getattr(importlib.import_module(f"OCC.Core.{module}"), name)
     assert occ.BRep_Tool is importlib.import_module("OCC.Core.BRep").BRep_Tool
-    topology = importlib.import_module("OCC.Extend.TopologyUtils")
-    assert occ.TopologyExplorer is topology.TopologyExplorer
-    assert occ.WireExplorer is topology.WireExplorer
+    assert occ.TopTools_ListIteratorOfListOfShape is getattr(
+        importlib.import_module("OCC.Core.TopTools"), "TopTools_ListIteratorOfListOfShape", None
+    )
+    try:
+        topology = importlib.import_module("OCC.Extend.TopologyUtils")
+    except ImportError:
+        assert occ.TopologyExplorer is None and occ.WireExplorer is None
+    else:
+        assert occ.TopologyExplorer is topology.TopologyExplorer
+        assert occ.WireExplorer is topology.WireExplorer
 
 
 def test_missing_bindings_leave_all_names_none(monkeypatch):
@@ -94,6 +150,8 @@ def test_missing_bindings_leave_all_names_none(monkeypatch):
 
 
 def test_topology_helpers_preserve_unique_edges_and_wire_order():
+    if occ.TopologyExplorer is None or occ.WireExplorer is None:
+        pytest.skip("optional pythonocc topology helpers unavailable")
     shape = occ.BRepPrimAPI_MakeBox(2.0, 3.0, 4.0).Shape()
     topology = occ.TopologyExplorer(shape, ignore_orientation=True)
     edges = list(topology.edges())
@@ -111,6 +169,8 @@ def test_topology_helpers_preserve_unique_edges_and_wire_order():
 
 
 def test_shape_list_iterator_visits_attached_faces():
+    if occ.TopTools_ListIteratorOfListOfShape is None:
+        pytest.skip("optional pythonocc list iterator unavailable")
     shape = occ.BRepPrimAPI_MakeBox(2.0, 3.0, 4.0).Shape()
     mapping = occ.TopTools_IndexedDataMapOfShapeListOfShape()
     occ.topexp.MapShapesAndAncestors(shape, occ.TopAbs_EDGE, occ.TopAbs_FACE, mapping)

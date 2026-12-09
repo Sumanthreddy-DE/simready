@@ -35,15 +35,14 @@ _MODULE_NAMES = {
     "TopLoc": ("TopLoc_Location",),
     "TopExp": ("TopExp_Explorer",),
     "TopoDS": ("TopoDS_Shell",),
-    "TopTools": ("TopTools_IndexedDataMapOfShapeListOfShape", "TopTools_IndexedMapOfShape",
-                 "TopTools_ListIteratorOfListOfShape"),
+    "TopTools": ("TopTools_IndexedDataMapOfShapeListOfShape", "TopTools_IndexedMapOfShape"),
     "gp": ("gp_Ax2", "gp_Dir", "gp_Pnt", "gp_Vec"),
 }
 _ADAPTER_NAMES = ("brepbndlib", "brepgprop", "breptools", "topexp", "topods")
 _TOPOLOGY_NAMES = ("TopologyExplorer", "WireExplorer")
 # BRep_Tool keeps its class name; under OCP its statics are adapted (``_s``).
 _BREP_TOOL_METHODS = ("Degenerated", "Triangulation")
-__all__ = [name for names in _MODULE_NAMES.values() for name in names] + list(_ADAPTER_NAMES) + list(_TOPOLOGY_NAMES) + ["breptools_UVBounds", "BRep_Tool"]
+__all__ = [name for names in _MODULE_NAMES.values() for name in names] + list(_ADAPTER_NAMES) + list(_TOPOLOGY_NAMES) + ["breptools_UVBounds", "BRep_Tool", "TopTools_ListIteratorOfListOfShape"]
 
 
 class _OCPShapeListIterator:
@@ -103,8 +102,14 @@ def _pythonocc():
         import_module("OCC.Core.BRepTools"), "breptools_UVBounds", None
     )
     names["BRep_Tool"] = import_module("OCC.Core.BRep").BRep_Tool
-    topology = import_module("OCC.Extend.TopologyUtils")
-    names.update({name: getattr(topology, name) for name in _TOPOLOGY_NAMES})
+    names["TopTools_ListIteratorOfListOfShape"] = getattr(
+        import_module("OCC.Core.TopTools"), "TopTools_ListIteratorOfListOfShape", None
+    )
+    try:
+        topology = import_module("OCC.Extend.TopologyUtils")
+        names.update({name: getattr(topology, name) for name in _TOPOLOGY_NAMES})
+    except (ImportError, AttributeError):
+        names.update(dict.fromkeys(_TOPOLOGY_NAMES))
     return names
 
 
@@ -165,6 +170,7 @@ def _ocp_argument_analyzer(source):
 
 def _ocp():
     names = _load("OCP")
+    names["TopTools_ListIteratorOfListOfShape"] = _OCPShapeListIterator
     class BndBox(names["Bnd_Box"]):
         def Get(self):
             # OCP 8's Get() returns an unregistered Bnd_Box::Limits type.
