@@ -265,3 +265,28 @@ def test_short_edges_scores_faces_and_counts_each_edge_once(shim_check_names):
     assert [(f["check"], f["severity"]) for f in result.findings] == [("ShortEdges", "Minor")]
     assert result.findings[0]["detail"].startswith("Detected 4 edges")
     assert len(result.per_face) == 4
+
+
+@pytest.mark.occ
+def test_open_boundaries_scores_faces_on_open_edges(shim_check_names):
+    from simready.checks import check_open_boundaries
+
+    shape = validate_step_file("tests/data/open_face.step").shape
+    result = check_open_boundaries(shape, parse_geometry(shape))
+    assert "Detected 4 open boundary edges." in [f["detail"] for f in result.findings]
+    # 0.8 comes from "no closed solid"; 1.0 needs the open edges attributed to the face.
+    assert result.per_face == {0: 1.0}
+
+
+@pytest.mark.occ
+def test_non_manifold_edges_scores_the_four_faces_on_the_shared_edge(shim_check_names):
+    from simready import occ_compat as occ
+    from simready.checks import check_non_manifold_edges
+
+    # Two cubes touching only along the vertical edge at x = y = 10.
+    first = occ.BRepPrimAPI_MakeBox(10.0, 10.0, 10.0).Shape()
+    second = occ.BRepPrimAPI_MakeBox(occ.gp_Pnt(10.0, 10.0, 0.0), 10.0, 10.0, 10.0).Shape()
+    result = check_non_manifold_edges(occ.BRepAlgoAPI_Fuse(first, second).Shape())
+    assert [f["check"] for f in result.findings] == ["NonManifoldEdges"]
+    assert len(result.per_face) == 4
+    assert set(result.per_face.values()) == {1.0}

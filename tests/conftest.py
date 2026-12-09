@@ -33,7 +33,7 @@ def shim_check_names(monkeypatch):
 
     if not occ_compat.OCC_AVAILABLE:
         pytest.skip("OCC unavailable")
-    for name in ("brepgprop", "GProp_GProps", "BRepAdaptor_Surface", "TopExp_Explorer", "TopAbs_EDGE", "TopAbs_FACE", "topods"):
+    for name in ("brepgprop", "GProp_GProps", "BRepAdaptor_Surface", "TopExp_Explorer", "TopAbs_EDGE", "TopAbs_FACE", "topods", "BRep_Tool"):
         monkeypatch.setattr(checks_module, name, getattr(occ_compat, name))
 
 
