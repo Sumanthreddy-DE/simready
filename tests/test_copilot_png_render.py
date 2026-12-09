@@ -1,7 +1,7 @@
 """Tests for the static colored-face PNG renderer (Day-11 option C).
 
 Covers:
-- ``color_for_score`` thresholds match the ui/viz.py palette.
+- ``color_for_score`` thresholds match the simready/ui/viz.py palette.
 - ``_save_png`` writes a non-empty PNG given fake triangles (pure-mpl path,
   no OCC required).
 - ``analyze_geometry`` attaches an ``image_path`` when the renderer returns a

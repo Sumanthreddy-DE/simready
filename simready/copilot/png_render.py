@@ -42,7 +42,7 @@ _MARKER_EDGE = (17, 24, 39)  # #111827
 _MARKER_MAX_SPAN_SHARE = 0.15
 
 
-# Match ui/viz.py face_score_color thresholds so PNG matches future overlay UI.
+# Match simready/ui/viz.py face_score_color thresholds so PNG matches future overlay UI.
 _RED = (0.937, 0.267, 0.267, 1.0)     # #ef4444
 _AMBER = (0.961, 0.620, 0.043, 1.0)   # #f59e0b
 _GREEN = (0.133, 0.773, 0.369, 1.0)   # #22c55e
